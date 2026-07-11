@@ -120,7 +120,7 @@ footer a { color: #4f8cff; text-decoration: none; }
 <body>
 
 <h1>Is it AI-Generated? &#129300;</h1>
-<p class="subtitle">Detect invisible watermarks from Nano Banana Pro, Nano Banana 2, and GPT-Image2. No metadata needed.</p>
+<p class="subtitle">Detect invisible watermarks from Nano Banana Pro, Nano Banana 2, and GPT-Image2. No metadata needed. Templates built May 2026.</p>
 
 <div class="upload-area">
   <div class="drop-zone" id="dropZone">
@@ -148,8 +148,12 @@ footer a { color: #4f8cff; text-decoration: none; }
   <p style="color:#a55;margin-bottom:0.5rem">Not 100% accurate. Heavy JPEG compression can destroy the watermark signal.<br>
   If a file is unusually small (e.g. &lt;50KB for a 1024px image), the result may be unreliable.<br>
   Cropped or rotated images cannot be detected — use the original or a full screenshot.<br>
-  Images shared via social platforms (QQ, WeChat, Twitter) may have watermarks stripped.</p>
+  Images shared via social platforms (QQ, WeChat, Twitter) may have watermarks stripped.<br>
+  NOT yet covered: Nano Banana 2 Lite (released June 30, 2026) and legacy Nano Banana —<br>
+  a "no watermark" result for images from those models means nothing.<br>
+  GPT-Image2 images made after May 19, 2026 (when OpenAI added SynthID) have not been re-validated.</p>
   All processing happens locally in your browser. No images are uploaded.<br>
+  For authoritative checks use <a href="https://blog.google/innovation-and-ai/products/google-synthid-ai-content-detector/">Google's SynthID Detector</a> or OpenAI Verify.<br>
   Based on <a href="https://github.com/aloshdenny/reverse-SynthID">reverse-SynthID</a> research.
 </footer>
 
@@ -160,6 +164,7 @@ const LABELS = {
   nanobanana2: 'Nano Banana 2',
   gptimage2: 'GPT-Image2',
 };
+const SHORT_LABELS = { synthid: 'NBP', nanobanana2: 'NB2', gptimage2: 'GPT' };
 
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
@@ -290,7 +295,7 @@ function replaceWithResult(id, file, { scores, detected, maxScore }, dims) {
 
   let badges = '';
   for (const [name, score] of Object.entries(scores)) {
-    const label = name === 'synthid' ? 'NBP' : name === 'nanobanana2' ? 'NB2' : 'GPT';
+    const label = SHORT_LABELS[name] || name;
     const hi = score > 0.08 ? 'high' : '';
     badges += `<span class="score-badge ${hi}">${label} ${score.toFixed(3)}</span>`;
   }

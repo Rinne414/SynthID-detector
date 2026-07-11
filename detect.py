@@ -41,15 +41,17 @@ SIZE = 512  # normalize all images to this size for correlation
 
 def extract_noise(img: np.ndarray, sigma: float = 2.0) -> np.ndarray:
     """Extract noise residual by subtracting Gaussian-denoised version."""
-    denoised = np.stack([
-        gaussian_filter(img[:, :, c].astype(np.float32), sigma)
-        for c in range(3)
-    ], axis=2)
+    denoised = np.stack(
+        [gaussian_filter(img[:, :, c].astype(np.float32), sigma) for c in range(3)],
+        axis=2,
+    )
     return img.astype(np.float32) - denoised
 
 
 def load_and_resize(path: Path) -> np.ndarray:
-    return np.array(Image.open(path).convert("RGB").resize((SIZE, SIZE), Image.LANCZOS))
+    return np.array(
+        Image.open(path).convert("RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+    )
 
 
 def correlate(residual: np.ndarray, template: np.ndarray) -> float:
@@ -68,7 +70,7 @@ def correlate(residual: np.ndarray, template: np.ndarray) -> float:
 
 def build_template(folder: Path) -> np.ndarray:
     """Average noise residuals of all images in folder to extract watermark template."""
-    extensions = {'.png', '.jpg', '.jpeg', '.webp'}
+    extensions = {".png", ".jpg", ".jpeg", ".webp"}
     files = [f for f in sorted(folder.iterdir()) if f.suffix.lower() in extensions]
     if not files:
         print(f"  ERROR: No images found in {folder}", file=sys.stderr)
@@ -102,10 +104,35 @@ def build(args):
         sources.append(("gptimage2", args.gptimage))
     if args.nb2:
         sources.append(("nanobanana2", args.nb2))
+    for spec in args.source or []:
+        name, _, folder = spec.partition("=")
+        if not name or not folder:
+            print(
+                f"ERROR: invalid --source '{spec}', expected NAME=FOLDER",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        sources.append((name, folder))
+
+    if not sources:
+        print(
+            "ERROR: no sources given. Use --synthid/--gptimage/--nb2 or --source NAME=FOLDER",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     for name, folder in sources:
         folder = Path(folder)
-        n_files = len([f for f in folder.iterdir() if f.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'}])
+        if not folder.is_dir():
+            print(f"ERROR: {folder} is not a directory", file=sys.stderr)
+            sys.exit(1)
+        n_files = len(
+            [
+                f
+                for f in folder.iterdir()
+                if f.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+            ]
+        )
         print(f"Building '{name}' template from {folder} ({n_files} images)...")
         if n_files < 5:
             print(f"  WARNING: Only {n_files} images. 10+ recommended for accuracy.")
@@ -125,7 +152,7 @@ def check(args):
         print("  python detect.py build --synthid <folder> --gptimage <folder>")
         sys.exit(1)
 
-    threshold = args.threshold if args.threshold else 0.08
+    threshold = args.threshold
     all_results = {}
 
     for image_path in args.images:
@@ -147,13 +174,16 @@ def check(args):
                 print(f"  {name}: {score:.4f}{flag}")
         elif not args.json:
             if detected:
-                best = max(detected, key=detected.get)
-                print(f"{image_path}: WATERMARK DETECTED - {best} (score={detected[best]:.3f})")
+                best = max(detected, key=lambda n: detected[n])
+                print(
+                    f"{image_path}: WATERMARK DETECTED - {best} (score={detected[best]:.3f})"
+                )
             else:
                 print(f"{image_path}: no watermark detected")
 
     if args.json:
         import json
+
         print(json.dumps(all_results, indent=2))
 
     # Exit code per source
@@ -174,13 +204,24 @@ def main():
     b.add_argument("--synthid", type=str, help="Folder with Nano Banana Pro images")
     b.add_argument("--gptimage", type=str, help="Folder with GPT-Image2 images")
     b.add_argument("--nb2", type=str, help="Folder with Nano Banana 2 images")
+    b.add_argument(
+        "--source",
+        action="append",
+        metavar="NAME=FOLDER",
+        help="Additional template source, e.g. --source nb2lite=refs/nb2lite (repeatable)",
+    )
 
     c = sub.add_parser("check", help="Check images for watermarks")
     c.add_argument("images", nargs="+", help="Image file(s) to check")
     c.add_argument("-v", "--verbose", action="store_true")
     c.add_argument("--json", action="store_true", help="Output JSON")
-    c.add_argument("-t", "--threshold", type=float, default=0.08,
-                   help="Detection threshold (default: 0.08)")
+    c.add_argument(
+        "-t",
+        "--threshold",
+        type=float,
+        default=0.08,
+        help="Detection threshold (default: 0.08)",
+    )
 
     args = parser.parse_args()
     if args.command == "build":
