@@ -17,15 +17,17 @@ OUT.mkdir(exist_ok=True)
 
 D = np.load("_data/features.npz")
 X, y, group, paths = D["X"], D["y"], D["group"].astype(str), D["path"].astype(str)
+image_id = D["image_id"]
 Xn = X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-8)
 
-# Stratified held-out slice (per group) -> genuine end-to-end test set
+# Stratified held-out slice by IMAGE (all augmented views of an image stay together)
 rng = np.random.RandomState(7)
 held = np.zeros(len(y), bool)
 for g in set(group):
-    gi = np.where(group == g)[0]
-    rng.shuffle(gi)
-    held[gi[: max(1, int(0.15 * len(gi)))]] = True
+    ids = np.unique(image_id[group == g])
+    rng.shuffle(ids)
+    chosen = ids[: max(1, int(0.15 * len(ids)))]
+    held |= (group == g) & np.isin(image_id, chosen)
 train = ~held
 
 clf = LogisticRegression(max_iter=5000, C=1.0, class_weight="balanced")
