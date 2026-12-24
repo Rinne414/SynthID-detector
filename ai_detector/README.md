@@ -1,15 +1,14 @@
-# Learned AI-image detector (generator-agnostic)
+# Learned AI-image detector (experiment)
 
-A single-image "is this AI-generated?" detector that **generalizes to generators
-it was never trained on** — the thing the watermark-template detector in
-[`../detect.py`](../detect.py) provably cannot do (see the root README).
+Asks "does this picture look AI-generated?" for a single image. In the tests below it also
+recognised models it had not been trained on, but **all models tested come from Google and
+OpenAI**. Midjourney, Flux, Seedream and others have not been tried.
 
 ## Why this exists
 
-The watermark-template method only scores high on the exact images baked into its
-templates (self-correlation); on any *new* image it returns ~0, so it cannot tell
-a new AI image from a real photo. This detector takes a completely different
-approach and is validated the only way that matters: **held out**.
+[`../detect.py`](../detect.py) looks for one fixed pattern and says nothing about pictures
+without it. This detector takes a different approach: it looks at the picture as a whole
+and gives a probability.
 
 ## Method
 
@@ -50,7 +49,7 @@ COCO/Flickr (598, casual), Picsum/Unsplash (254, pro), Wikimedia (286, mixed) �
 | False-positive rate (real flagged AI) | **1.8%** |
 
 **Cross-generator** — train on real + *one* generator, test on real + a
-*different, unseen* generator (the metric that matters):
+*different, unseen* generator. All of them are Google or OpenAI models:
 
 | Trained on | Tested on (unseen) | AUC |
 |---|---|---|
@@ -67,8 +66,6 @@ Picsum 0.99, Wikimedia 0.97. (Was specificity 0.53 with a single real source.)
 (JPEG 40/25), halving resolution, and screenshotting (PNG re-encode) produce
 **0 verdict flips**. The clean-only model false-flagged 1 of them under screenshot.
 
-For comparison, the watermark-template method scored **0/33** held-out AI images.
-
 ## Known limitations
 
 - **Low, but not zero.** Perfect FP/FN is not achievable — adversarially
@@ -78,13 +75,13 @@ For comparison, the watermark-template method scored **0/33** held-out AI images
   across Picsum/COCO/Wikimedia; residual soft spot is polished professional portraits.
   A very different real domain (medical, satellite, document scans) is untested.
 - **AI set is Google/OpenAI-heavy.** GPT-Image2 + Nano Banana family. Generators with
-  a very different architecture (Midjourney, Seedream, Flux) are not yet in training;
-  cross-generator results suggest it should transfer, but that's unverified for those.
+  a very different architecture (Midjourney, Seedream, Flux) are neither in training nor
+  in the tests, so nothing is known about them.
 
 ## Usage
 
 ```bash
-pip install torch torchvision timm numpy Pillow   # CLIP weights auto-download (~1.7 GB) on first run
+pip install -r ai_detector/requirements.txt   # CLIP weights auto-download (~1.7 GB) on first run
 python ai_detector/detect_ml.py image1.jpg image2.png
 python ai_detector/detect_ml.py --json *.jpg
 ```

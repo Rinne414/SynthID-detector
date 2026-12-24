@@ -1,10 +1,10 @@
 """
-Generate reference images from the Gemini API for watermark template building.
+Make pictures through the Gemini API, for `detect.py build` or for a test of your own.
 
 Requires GOOGLE_API_KEY environment variable.
 
 Usage:
-    python gen_reference.py --model gemini-3.1-flash-lite-image --outdir test_images/api/nb2lite --count 16
+    python gen_reference.py --model gemini-nano-banana-2.1 --outdir test_images/api/nb21 --count 16
     python gen_reference.py --model gemini-3.1-flash-image --outdir test_images/api/nb2 --count 4 --offset 16
 """
 
@@ -23,7 +23,7 @@ MAX_RETRIES = 3
 RETRY_WAIT_SECONDS = 15
 SECONDS_BETWEEN_CALLS = 2
 
-# Diverse content so the fixed watermark survives averaging while content cancels out.
+# Diverse content, so that the fixed pattern survives averaging and the content cancels out.
 PROMPTS = [
     "A misty mountain landscape at sunrise, photorealistic",
     "Close-up portrait of an elderly fisherman with weathered skin",
