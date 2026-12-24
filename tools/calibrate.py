@@ -28,12 +28,17 @@ EULER = 0.5772156649
 
 def read_scores(paths, names):
     scores = defaultdict(list)
+    seen = set()  # runs may overlap
     for path in paths:
         with open(path, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
                 source = sets.BY_NAME[row["set"]]
                 if (source.split, source.truth) != ("design", "none"):
                     raise SystemExit(f"{path}: {source.name} is not a design negative")
+                case = row["set"], row["key"], row["condition"], row["stage"]
+                if case in seen:
+                    continue
+                seen.add(case)
                 for name in names:
                     if row["stage"] != "none" and row[name]:
                         scores[row["stage"], name].append(float(row[name]))

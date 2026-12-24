@@ -1,235 +1,214 @@
-"""
-SynthID / GPT-Image2 / Nano Banana Watermark Detector
+"""Look for the fixed patterns that Google and OpenAI image models leave in pictures.
 
-Detects invisible watermarks in AI-generated images from:
-- Google Gemini (Nano Banana Pro / SynthID)
-- Google Gemini (Nano Banana 2)
-- OpenAI GPT-Image2
+    python detect.py check picture.jpg folder/
+    python detect.py build --source mymodel=folder/
 
-Method:
-  Each AI model embeds a fixed noise-level watermark pattern in every image.
-  By averaging the noise residuals of many images from the same model, we
-  extract this pattern as a "template". To detect, we extract the noise
-  residual of a test image and correlate it with known templates.
-
-  This works even after JPEG compression, resize, screenshot, and metadata
-  stripping — because the watermark lives in the pixel noise, not metadata.
-
-Usage:
-    # Step 1: Build templates (need 10+ images per AI source)
-    python detect.py build --synthid <folder> --gptimage <folder> --nb2 <folder>
-
-    # Step 2: Detect
-    python detect.py check image.jpg
-    python detect.py check -v img1.png img2.jpg img3.webp
-    python detect.py check --json image.jpg
+"Not found" does not mean that a picture is real. Method, tests and limits: README.md.
 """
 
-import sys
 import argparse
+import json
+import re
+import sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-from scipy.ndimage import gaussian_filter
+LABELS = {
+    "google": "Google pattern",
+    "openai": "OpenAI pattern",
+    "google-2024": "Google pattern (older models)",
+}
+EXIT_CODES = {"google": 2, "google-2024": 2, "openai": 3}
+EXIT_OWN_PATTERN = 4
+EXIT_FILE_ERROR = 1
+STAGE_TEXT = {
+    "whole": "whole picture",
+    "native": "crop of a larger picture",
+    "wide": "cropped, resized or captured from a screen",
+}
+FEW_IMAGES = 30
 
 
-SCRIPT_DIR = Path(__file__).parent
-TEMPLATE_DIR = SCRIPT_DIR / "templates"
-SIZE = 512  # normalize all images to this size for correlation
+def fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    sys.exit(EXIT_FILE_ERROR)
 
 
-def extract_noise(img: np.ndarray, sigma: float = 2.0) -> np.ndarray:
-    """Extract noise residual by subtracting Gaussian-denoised version."""
-    denoised = np.stack(
-        [gaussian_filter(img[:, :, c].astype(np.float32), sigma) for c in range(3)],
-        axis=2,
+def collect(arguments: list[str]) -> list[Path]:
+    from pattern_detector.build import image_files
+
+    files = []
+    for argument in arguments:
+        path = Path(argument)
+        if path.is_dir():
+            found = image_files(path)
+            if not found:
+                print(f"no pictures in {path}", file=sys.stderr)
+            files += found
+        else:
+            files.append(path)
+    return files
+
+
+def make_detector(threshold: float | None):
+    from pattern_detector import Detector
+
+    detector = Detector()
+    if threshold is not None:
+        for limits in detector.info["thresholds"].values():
+            limits.update(dict.fromkeys(limits, threshold))
+    return detector
+
+
+def describe(result) -> str:
+    if result.too_small:
+        return "too small to check"
+    if not result.found:
+        return "not found"
+    label = LABELS.get(result.found, f"pattern '{result.found}'")
+    return (
+        f"FOUND {label}, {STAGE_TEXT[result.stage]} "
+        f"(strength {result.z:.1f}, needed {result.limit:.1f})"
     )
-    return img.astype(np.float32) - denoised
 
 
-def load_and_resize(path: Path) -> np.ndarray:
-    return np.array(
-        Image.open(path).convert("RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-    )
+def as_json(result) -> dict:
+    return {
+        "found": result.found,
+        "stage": result.stage,
+        "strength": round(result.z, 3),
+        "needed": result.limit,
+        "too_small": result.too_small,
+        "scores": {
+            stage: {name: round(z, 3) for name, z in scores.items()}
+            for stage, scores in result.scores.items()
+        },
+    }
 
 
-def correlate(residual: np.ndarray, template: np.ndarray) -> float:
-    """Max normalized correlation across RGB channels."""
-    best = 0.0
-    for c in range(3):
-        r = residual[:, :, c].ravel()
-        t = template[:, :, c].ravel()
-        r = r - r.mean()
-        t = t - t.mean()
-        denom = np.sqrt(np.dot(r, r) * np.dot(t, t))
-        if denom > 1e-10:
-            best = max(best, float(np.dot(r, t) / denom))
-    return best
+def print_scores(detector, result) -> None:
+    for stage, scores in result.scores.items():
+        for name, z in sorted(scores.items(), key=lambda item: -item[1]):
+            limit = detector.limit(stage, name)
+            mark = "  <-- found" if z >= limit else ""
+            print(f"    {stage:7} {name:12} {z:6.2f}  (needed {limit:.2f}){mark}")
 
 
-def build_template(folder: Path) -> np.ndarray:
-    """Average noise residuals of all images in folder to extract watermark template."""
-    extensions = {".png", ".jpg", ".jpeg", ".webp"}
-    files = [f for f in sorted(folder.iterdir()) if f.suffix.lower() in extensions]
-    if not files:
-        print(f"  ERROR: No images found in {folder}", file=sys.stderr)
-        sys.exit(1)
-
-    noise_sum = np.zeros((SIZE, SIZE, 3), dtype=np.float64)
-    for f in files:
-        noise_sum += extract_noise(load_and_resize(f))
-
-    return (noise_sum / len(files)).astype(np.float32)
-
-
-def load_templates() -> dict:
-    """Load all saved templates."""
-    templates = {}
-    if not TEMPLATE_DIR.exists():
-        return templates
-    for f in TEMPLATE_DIR.glob("*.npy"):
-        templates[f.stem] = np.load(f)
-    return templates
+def check(args: argparse.Namespace) -> int:
+    detector = make_detector(args.threshold)
+    report, code, had_error = {}, 0, False
+    for path in collect(args.images):
+        try:
+            result = detector.check(path, wide=not args.quick)
+        except OSError as error:
+            print(f"ERROR: {path}: {error}", file=sys.stderr)
+            had_error = True
+            continue
+        report[str(path)] = as_json(result)
+        if result.found and not code:
+            code = EXIT_CODES.get(result.found, EXIT_OWN_PATTERN)
+        if not args.json:
+            print(f"{path}: {describe(result)}", flush=True)
+            if args.verbose:
+                print_scores(detector, result)
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    return code or (EXIT_FILE_ERROR if had_error else 0)
 
 
-def build(args):
-    """Build watermark templates from AI-generated images."""
-    TEMPLATE_DIR.mkdir(exist_ok=True)
-
-    sources = []
-    if args.synthid:
-        sources.append(("synthid", args.synthid))
-    if args.gptimage:
-        sources.append(("gptimage2", args.gptimage))
-    if args.nb2:
-        sources.append(("nanobanana2", args.nb2))
+def sources_of(args: argparse.Namespace) -> list[tuple[str, Path]]:
+    named = [
+        ("synthid", args.synthid),
+        ("gptimage2", args.gptimage),
+        ("nanobanana2", args.nb2),
+    ]
+    sources = [(name, folder) for name, folder in named if folder]
     for spec in args.source or []:
         name, _, folder = spec.partition("=")
-        if not name or not folder:
-            print(
-                f"ERROR: invalid --source '{spec}', expected NAME=FOLDER",
-                file=sys.stderr,
-            )
-            sys.exit(1)
+        if not folder or not re.fullmatch(r"[\w.-]+", name):
+            fail(f"invalid --source '{spec}', expected NAME=FOLDER")
+        if name in LABELS:
+            fail(f"'{name}' is the name of a bundled pattern, choose another one")
         sources.append((name, folder))
-
     if not sources:
-        print(
-            "ERROR: no sources given. Use --synthid/--gptimage/--nb2 or --source NAME=FOLDER",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-
-    for name, folder in sources:
-        folder = Path(folder)
-        if not folder.is_dir():
-            print(f"ERROR: {folder} is not a directory", file=sys.stderr)
-            sys.exit(1)
-        n_files = len(
-            [
-                f
-                for f in folder.iterdir()
-                if f.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
-            ]
-        )
-        print(f"Building '{name}' template from {folder} ({n_files} images)...")
-        if n_files < 5:
-            print(f"  WARNING: Only {n_files} images. 10+ recommended for accuracy.")
-        t = build_template(folder)
-        np.save(TEMPLATE_DIR / f"{name}.npy", t)
-        print(f"  Done. Signal strength: {t.std():.4f}")
-
-    print(f"\nTemplates saved to: {TEMPLATE_DIR}/")
-    print("Run: python detect.py check <image>")
+        fail("no sources given. Use --source NAME=FOLDER")
+    for _, folder in sources:
+        if not Path(folder).is_dir():
+            fail(f"{folder} is not a folder")
+    return [(name, Path(folder)) for name, folder in sources]
 
 
-def check(args):
-    """Check images for watermarks."""
-    templates = load_templates()
-    if not templates:
-        print("ERROR: No templates found. Run 'build' first.", file=sys.stderr)
-        print("  python detect.py build --synthid <folder> --gptimage <folder>")
-        sys.exit(1)
+def build(args: argparse.Namespace) -> int:
+    import numpy as np
 
-    threshold = args.threshold
-    all_results = {}
+    from pattern_detector.build import average, image_files, pattern_from
+    from pattern_detector.engine import NumpyEngine
+    from pattern_detector.patterns import CUSTOM_DIR
 
-    for image_path in args.images:
-        if not Path(image_path).exists():
-            print(f"ERROR: {image_path} not found", file=sys.stderr)
-            continue
+    def report(path: Path, error: Exception | None) -> None:
+        if error:
+            print(f"  skipped {path.name}: {error}", file=sys.stderr)
 
-        img = load_and_resize(Path(image_path))
-        residual = extract_noise(img)
-
-        scores = {name: correlate(residual, tmpl) for name, tmpl in templates.items()}
-        detected = {n: s for n, s in scores.items() if s > threshold}
-        all_results[image_path] = scores
-
-        if args.verbose:
-            print(f"Image: {image_path}")
-            for name, score in sorted(scores.items(), key=lambda x: -x[1]):
-                flag = " << DETECTED" if score > threshold else ""
-                print(f"  {name}: {score:.4f}{flag}")
-        elif not args.json:
-            if detected:
-                best = max(detected, key=lambda n: detected[n])
-                print(
-                    f"{image_path}: WATERMARK DETECTED - {best} (score={detected[best]:.3f})"
-                )
-            else:
-                print(f"{image_path}: no watermark detected")
-
-    if args.json:
-        import json
-
-        print(json.dumps(all_results, indent=2))
-
-    # Exit code per source
-    EXIT_CODES = {"synthid": 2, "gptimage2": 3, "nanobanana2": 4}
-    for scores in all_results.values():
-        for name, s in scores.items():
-            if s > threshold:
-                sys.exit(EXIT_CODES.get(name, 2))
+    engine = NumpyEngine({})
+    for name, folder in sources_of(args):
+        files = image_files(folder)
+        print(f"Building '{name}' from {len(files)} pictures in {folder} ...")
+        total, used = average(engine, files, report=report)
+        if not used:
+            fail(f"no usable pictures in {folder}")
+        if used < FEW_IMAGES:
+            print(f"  Only {used} pictures. JPEG files need a pattern from 50 or more.")
+        CUSTOM_DIR.mkdir(exist_ok=True)
+        np.save(CUSTOM_DIR / f"{name}.npy", pattern_from(total))
+        print(f"  Saved {CUSTOM_DIR / name}.npy; 'check' uses it from now on.")
+    return 0
 
 
-def main():
+def parse() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Detect AI watermarks (SynthID, GPT-Image2, Nano Banana)"
+        description="Look for the fixed patterns of Google and OpenAI image models"
     )
-    sub = parser.add_subparsers(dest="command")
+    commands = parser.add_subparsers(dest="command", required=True)
 
-    b = sub.add_parser("build", help="Build templates from AI-generated images")
-    b.add_argument("--synthid", type=str, help="Folder with Nano Banana Pro images")
-    b.add_argument("--gptimage", type=str, help="Folder with GPT-Image2 images")
-    b.add_argument("--nb2", type=str, help="Folder with Nano Banana 2 images")
-    b.add_argument(
-        "--source",
-        action="append",
-        metavar="NAME=FOLDER",
-        help="Additional template source, e.g. --source nb2lite=refs/nb2lite (repeatable)",
+    c = commands.add_parser("check", help="check pictures")
+    c.add_argument("images", nargs="+", help="picture files or folders")
+    c.add_argument("-v", "--verbose", action="store_true", help="show every score")
+    c.add_argument("--json", action="store_true", help="print JSON")
+    c.add_argument(
+        "--quick",
+        action="store_true",
+        help="skip the slow search for screenshots and resized crops",
     )
-
-    c = sub.add_parser("check", help="Check images for watermarks")
-    c.add_argument("images", nargs="+", help="Image file(s) to check")
-    c.add_argument("-v", "--verbose", action="store_true")
-    c.add_argument("--json", action="store_true", help="Output JSON")
     c.add_argument(
         "-t",
         "--threshold",
         type=float,
-        default=0.08,
-        help="Detection threshold (default: 0.08)",
+        help="needed strength for all searches, instead of the measured ones",
     )
+    c.set_defaults(run=check)
 
-    args = parser.parse_args()
-    if args.command == "build":
-        build(args)
-    elif args.command == "check":
-        check(args)
-    else:
-        parser.print_help()
+    b = commands.add_parser("build", help="make a pattern of your own from a folder")
+    b.add_argument(
+        "--source",
+        action="append",
+        metavar="NAME=FOLDER",
+        help="complete pictures of one image model (repeatable)",
+    )
+    b.add_argument(
+        "--synthid", metavar="FOLDER", help="same as --source synthid=FOLDER"
+    )
+    b.add_argument(
+        "--gptimage", metavar="FOLDER", help="same as --source gptimage2=FOLDER"
+    )
+    b.add_argument(
+        "--nb2", metavar="FOLDER", help="same as --source nanobanana2=FOLDER"
+    )
+    b.set_defaults(run=build)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse()
+    sys.exit(args.run(args))
 
 
 if __name__ == "__main__":

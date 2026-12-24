@@ -2,318 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Is it AI-Generated?</title>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: #0a0a0f;
-  color: #e0e0e0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2rem 1rem;
-}
-h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff; }
-.subtitle { color: #888; font-size: 0.9rem; margin-bottom: 1.5rem; }
-
-.upload-area {
-  width: 100%; max-width: 600px;
-  display: flex; flex-direction: column; gap: 0.75rem;
-}
-.drop-zone {
-  border: 2px dashed #333;
-  border-radius: 12px;
-  padding: 2.5rem 2rem;
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-}
-.drop-zone:hover, .drop-zone.dragover {
-  border-color: #4f8cff;
-  background: rgba(79, 140, 255, 0.05);
-}
-.drop-zone p { color: #888; margin-top: 0.5rem; font-size: 0.85rem; }
-.drop-zone .icon { font-size: 2rem; margin-bottom: 0.5rem; }
-
-.btn-row { display: flex; gap: 0.5rem; }
-.btn {
-  flex: 1;
-  padding: 0.6rem 1rem;
-  border: 1px solid #333;
-  border-radius: 8px;
-  background: #141419;
-  color: #ccc;
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-  text-align: center;
-}
-.btn:hover { border-color: #4f8cff; background: #1a1a24; }
-
-input[type="file"] { display: none; }
-
-.tags { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.3rem; }
-.tag { font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: #1a1a22; color: #888; }
-
-#results {
-  width: 100%; max-width: 600px;
-  margin-top: 1.5rem;
-  display: flex; flex-direction: column; gap: 0.5rem;
-}
-.result-item {
-  display: flex; align-items: center; gap: 0.75rem;
-  background: #141419;
-  border: 1px solid #222;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-}
-.result-item.detected { border-color: #c62828; }
-.result-item.clean { border-color: #2e7d32; }
-.result-item.warn { border-color: #e65100; }
-.result-item img {
-  width: 40px; height: 40px;
-  border-radius: 6px; object-fit: cover; flex-shrink: 0;
-}
-.result-info { flex: 1; min-width: 0; }
-.result-info .name {
-  font-size: 0.8rem; color: #aaa;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.result-info .verdict { font-size: 0.85rem; font-weight: 600; margin-top: 0.15rem; }
-.result-info .verdict.detected { color: #ef5350; }
-.result-info .verdict.clean { color: #66bb6a; }
-.result-scores {
-  display: flex; gap: 0.4rem; flex-shrink: 0;
-}
-.score-badge {
-  font-size: 0.65rem;
-  padding: 0.2rem 0.4rem;
-  border-radius: 4px;
-  background: #1a1a22;
-  color: #666;
-}
-.score-badge.high { background: #2c1010; color: #ef5350; }
-
-.loading-item {
-  display: flex; align-items: center; gap: 0.75rem;
-  background: #141419; border: 1px solid #222;
-  border-radius: 10px; padding: 0.75rem 1rem;
-}
-.spinner {
-  width: 18px; height: 18px;
-  border: 2px solid #333; border-top-color: #4f8cff;
-  border-radius: 50%; animation: spin 0.6s linear infinite;
-  flex-shrink: 0;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-footer {
-  margin-top: auto; padding-top: 3rem;
-  color: #555; font-size: 0.75rem; text-align: center;
-}
-footer a { color: #4f8cff; text-decoration: none; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Looks for the fixed pattern that Google and OpenAI image models leave in their pictures. Runs in your browser; pictures are not uploaded.">
+<meta name="theme-color" content="#151b18">
+<title>Google and OpenAI pattern check</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <h1 data-text="title">Google and OpenAI pattern check</h1>
+  <label class="language"><span class="hidden" data-text="language">Language</span><select id="language"></select></label>
+</header>
 
-<h1>Is it AI-Generated? &#129300;</h1>
-<p class="subtitle">Detect invisible watermarks from Nano Banana Pro, Nano Banana 2, and GPT-Image2. No metadata needed. Templates built May 2026.</p>
+<main>
+  <p class="lead" data-text="lead"></p>
 
-<div class="upload-area">
-  <div class="drop-zone" id="dropZone">
-    <div class="icon">+</div>
-    <strong>Drop images here or click to upload</strong>
-    <p>Supports JPG, PNG, WebP. Multiple files and folders.</p>
-    <div class="tags">
-      <span class="tag">Nano Banana Pro</span>
-      <span class="tag">Nano Banana 2</span>
-      <span class="tag">GPT-Image2</span>
+  <section class="input">
+    <button type="button" id="drop" class="drop">
+      <strong data-text="drop" data-touch="dropTouch"></strong>
+      <span data-text="formats"></span>
+    </button>
+    <div class="actions">
+      <button type="button" id="paste" data-text="paste" data-touch="pasteTouch"></button>
+      <button type="button" id="folder" data-text="folder"></button>
+      <label class="check"><input type="checkbox" id="deep" checked><span data-text="deep"></span></label>
     </div>
-  </div>
-  <div class="btn-row">
-    <div class="btn" id="btnPaste">Paste from clipboard (Ctrl+V)</div>
-    <div class="btn" id="btnFolder">Upload folder</div>
-  </div>
-</div>
+    <p class="local" data-text="local"></p>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <input type="file" id="files" accept="image/*" multiple hidden>
+    <input type="file" id="folderFiles" webkitdirectory multiple hidden>
+  </section>
 
-<input type="file" id="fileInput" accept="image/*" multiple>
-<input type="file" id="folderInput" webkitdirectory multiple>
+  <section class="results" id="resultsBox" hidden>
+    <div class="bar">
+      <button type="button" id="stop" data-text="stop" hidden></button>
+      <button type="button" id="clear" data-text="clear"></button>
+    </div>
+    <ol id="results" aria-live="polite"></ol>
+  </section>
 
-<div id="results"></div>
+  <section class="explain">
+    <div>
+      <h2 data-text="meaning"></h2>
+      <p data-text="meaningFound"></p>
+      <p data-text="meaningMissed"></p>
+      <h2 data-text="official"></h2>
+      <p data-text="officialNote"></p>
+      <ul>
+        <li><a href="https://gemini.google.com/" target="_blank" rel="noopener" data-text="officialGoogle"></a></li>
+        <li><a href="https://openai.com/verify" target="_blank" rel="noopener" data-text="officialOpenai"></a></li>
+      </ul>
+    </div>
+    <div id="numbers" hidden>
+      <h2 data-text="tableTitle"></h2>
+      <table>
+        <thead><tr><td></td><th scope="col" data-text="col.google"></th><th scope="col" data-text="col.openai"></th></tr></thead>
+        <tbody id="rates"></tbody>
+      </table>
+      <p class="small" data-text="tableNote"></p>
+    </div>
+  </section>
+</main>
 
 <footer>
-  <p style="color:#a55;margin-bottom:0.5rem">Not 100% accurate. Heavy JPEG compression can destroy the watermark signal.<br>
-  If a file is unusually small (e.g. &lt;50KB for a 1024px image), the result may be unreliable.<br>
-  Cropped or rotated images cannot be detected — use the original or a full screenshot.<br>
-  Images shared via social platforms (QQ, WeChat, Twitter) may have watermarks stripped.<br>
-  NOT yet covered: Nano Banana 2 Lite (released June 30, 2026) and legacy Nano Banana —<br>
-  a "no watermark" result for images from those models means nothing.<br>
-  GPT-Image2 images made after May 19, 2026 (when OpenAI added SynthID) have not been re-validated.</p>
-  All processing happens locally in your browser. No images are uploaded.<br>
-  For authoritative checks use <a href="https://blog.google/innovation-and-ai/products/google-synthid-ai-content-detector/">Google's SynthID Detector</a> or OpenAI Verify.<br>
-  Based on <a href="https://github.com/aloshdenny/reverse-SynthID">reverse-SynthID</a> research.
+  <p data-text="about"></p>
+  <p><a href="https://github.com/Rinne414/SynthID-detector" data-text="source"></a> <span id="version"></span></p>
 </footer>
 
-<script src="detector.js"></script>
-<script>
-const LABELS = {
-  synthid: 'Nano Banana Pro',
-  nanobanana2: 'Nano Banana 2',
-  gptimage2: 'GPT-Image2',
-};
-const SHORT_LABELS = { synthid: 'NBP', nanobanana2: 'NB2', gptimage2: 'GPT' };
-
-const dropZone = document.getElementById('dropZone');
-const fileInput = document.getElementById('fileInput');
-const folderInput = document.getElementById('folderInput');
-const resultsDiv = document.getElementById('results');
-
-// Drop zone
-dropZone.addEventListener('click', () => fileInput.click());
-dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', async (e) => {
-  e.preventDefault();
-  dropZone.classList.remove('dragover');
-  // Support folder drag-and-drop
-  const files = [];
-  if (e.dataTransfer.items) {
-    const entries = [...e.dataTransfer.items]
-      .map(i => i.webkitGetAsEntry && i.webkitGetAsEntry())
-      .filter(Boolean);
-    await collectFiles(entries, files);
-  } else {
-    for (const f of e.dataTransfer.files) files.push(f);
-  }
-  handleFiles(files);
-});
-
-async function collectFiles(entries, result) {
-  for (const entry of entries) {
-    if (entry.isFile) {
-      const file = await new Promise(r => entry.file(r));
-      if (file.type.startsWith('image/')) result.push(file);
-    } else if (entry.isDirectory) {
-      const reader = entry.createReader();
-      const children = await new Promise(r => reader.readEntries(r));
-      await collectFiles(children, result);
-    }
-  }
-}
-
-// File input
-fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
-
-// Folder upload
-document.getElementById('btnFolder').addEventListener('click', () => folderInput.click());
-folderInput.addEventListener('change', (e) => handleFiles(e.target.files));
-
-// Paste from clipboard
-document.getElementById('btnPaste').addEventListener('click', async () => {
-  try {
-    const items = await navigator.clipboard.read();
-    for (const item of items) {
-      const imageType = item.types.find(t => t.startsWith('image/'));
-      if (imageType) {
-        const blob = await item.getType(imageType);
-        const file = new File([blob], 'pasted-image.png', { type: imageType });
-        handleFiles([file]);
-      }
-    }
-  } catch (e) {
-    // Fallback: alert user
-    alert('Clipboard access denied. Try Ctrl+V instead.');
-  }
-});
-
-// Global paste listener
-document.addEventListener('paste', (e) => {
-  const files = [];
-  for (const item of e.clipboardData.items) {
-    if (item.type.startsWith('image/')) {
-      files.push(item.getAsFile());
-    }
-  }
-  if (files.length) handleFiles(files);
-});
-
-async function handleFiles(files) {
-  for (const file of files) {
-    if (!file.type.startsWith('image/')) continue;
-    const id = addLoadingItem(file.name);
-    const dims = await getImageDims(file);
-    const result = await detect(file);
-    replaceWithResult(id, file, result, dims);
-  }
-}
-
-function getImageDims(file) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => { resolve({ w: img.width, h: img.height }); URL.revokeObjectURL(img.src); };
-    img.src = URL.createObjectURL(file);
-  });
-}
-
-let itemCounter = 0;
-
-function addLoadingItem(name) {
-  const id = 'item-' + (itemCounter++);
-  const el = document.createElement('div');
-  el.className = 'loading-item';
-  el.id = id;
-  el.innerHTML = `<div class="spinner"></div><span style="color:#888;font-size:0.8rem">${escHtml(name)}</span>`;
-  resultsDiv.prepend(el);
-  return id;
-}
-
-function replaceWithResult(id, file, { scores, detected, maxScore }, dims) {
-  const el = document.getElementById(id);
-  const thumb = URL.createObjectURL(file);
-  const cls = detected ? 'detected' : 'clean';
-
-  // File size and dimensions
-  const sizeKB = (file.size / 1024).toFixed(0);
-  const meta = `${dims.w}x${dims.h} | ${sizeKB}KB`;
-
-  // Check for heavy JPEG compression (small file for large image)
-  const pixels = dims.w * dims.h;
-  const bytesPerPixel = file.size / pixels;
-  const heavyCompression = !detected && bytesPerPixel < 0.15; // ~50KB for 1024x1024
-
-  let verdictText;
-  if (detected) {
-    verdictText = `${LABELS[detected] || detected} (${maxScore.toFixed(3)})`;
-  } else if (heavyCompression) {
-    verdictText = 'No watermark detected \u26A0\uFE0F';
-  } else {
-    verdictText = 'No watermark';
-  }
-
-  let badges = '';
-  for (const [name, score] of Object.entries(scores)) {
-    const label = SHORT_LABELS[name] || name;
-    const hi = score > 0.08 ? 'high' : '';
-    badges += `<span class="score-badge ${hi}">${label} ${score.toFixed(3)}</span>`;
-  }
-
-  const warnClass = heavyCompression ? ' warn' : '';
-  el.className = `result-item ${cls}${warnClass}`;
-  el.innerHTML = `
-    <img src="${thumb}" alt="">
-    <div class="result-info">
-      <div class="name">${escHtml(file.name)} <span style="color:#666;font-size:0.7rem">${meta}</span></div>
-      <div class="verdict ${cls}">${verdictText}</div>
-      ${heavyCompression ? '<div style="font-size:0.7rem;color:#a55;margin-top:0.2rem">File may be too compressed for reliable detection</div>' : ''}
+<template id="row">
+  <li class="row">
+    <img class="thumb" alt="" loading="lazy" decoding="async">
+    <div class="text">
+      <p class="verdict"></p>
+      <p class="detail"></p>
+      <p class="file"></p>
     </div>
-    <div class="result-scores">${badges}</div>
-  `;
-}
+    <canvas class="match" width="33" height="33" role="img"></canvas>
+  </li>
+</template>
 
-function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
