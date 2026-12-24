@@ -15,7 +15,7 @@ from pathlib import Path
 
 API = "https://commons.wikimedia.org/w/api.php"
 UA = {
-    "User-Agent": "synthid-research/1.0 (AI-vs-real detector research; contact peter119lee@github)"
+    "User-Agent": "SynthID-detector/2.0 (+https://github.com/Rinne414/SynthID-detector)"
 }
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "_data/real")
 
