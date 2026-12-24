@@ -76,8 +76,9 @@ threads. Patterns, thresholds and program did not change.
 
 ```bash
 python tools/calibrate.py DESIGN.csv... --write
-bash tools/run_test.sh gpu      # or a number of CPU threads; several can run side by side
+bash tools/run_test.sh 4 quick  # 4 CPU threads; "gpu" uses the graphics card
+bash tools/run_test.sh 4 wide   # the slow search, for pictures without a find so far
 bash tools/run_test.sh other PATH/src
-python tools/report.py _data/wm/test/[!o]*.csv --other _data/wm/test/other-*.csv \
+python tools/report.py _data/wm/test/{quick,wide}-*.csv --other _data/wm/test/other-*.csv \
   --design DESIGN.csv... --date YYYY-MM-DD
 ```

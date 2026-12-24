@@ -3,7 +3,8 @@
     python tools/measure.py --split design --conditions original,jpeg75 --out design.csv
 
 Rows already in the file are skipped, so a run can be continued. The thresholds are
-applied later (tools/report.py); with --decide the search stops as in normal use.
+applied later (tools/report.py). --unless-found leaves out what earlier files already
+found, so the slow search can run on the rest only, as in normal use.
 """
 
 import argparse
@@ -80,11 +81,9 @@ def ahead(pool, items):
         yield queue.popleft().result()
 
 
-def scores_of(detector, rgb, stages, decide):
+def scores_of(detector, rgb, stages):
     if min(rgb.shape[:2]) < MIN_SIDE:
         return {}
-    if decide:
-        return detector.check(rgb, wide="wide" in stages).scores
     image = detector.prepare(rgb)
     return {s: detector.measure(image, s) for s in stages}
 
@@ -113,30 +112,36 @@ def finished(out):
         return {(r["set"], r["key"], r["condition"]) for r in csv.DictReader(f)}
 
 
+def already_found(paths):
+    from report import read_ours
+
+    return {case for case, company in read_ours(paths).items() if company}
+
+
 def main():
     p = job_arguments(__doc__.split("\n")[0])
     p.add_argument("--stages", default=",".join(STAGES))
-    p.add_argument("--decide", action="store_true", help="stop at the first find")
+    p.add_argument("--unless-found", nargs="*", default=[], metavar="CSV")
     p.add_argument(
         "--threads", type=int, help="use numpy with this many threads, no GPU"
     )
     args = p.parse_args()
     out = Path(args.out)
-    done = finished(out)
+    done = finished(out) | already_found(args.unless_found)
     detector, stages = make_detector(args.threads), args.stages.split(",")
     with (
         out.open("a", encoding="utf-8", newline="") as f,
         ThreadPoolExecutor(4) as pool,
     ):
         writer = csv.DictWriter(f, FIELDS)
-        if not done and out.stat().st_size == 0:
+        if out.stat().st_size == 0:
             writer.writeheader()
         for item in ahead(pool, jobs(args, done)):
             if item is None:
                 continue
             image_set, key, name, condition, rgb = item
             h, w = rgb.shape[:2]
-            found = scores_of(detector, rgb, stages, args.decide) or {"none": {}}
+            found = scores_of(detector, rgb, stages) or {"none": {}}
             about = image_set.name, key, name, condition, w, h
             writer.writerows(
                 dict(zip(FIELDS, (*about, stage)))

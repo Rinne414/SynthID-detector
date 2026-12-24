@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The test of results/PROTOCOL.md, cut into parts. One of these, or several side by side:
-#   bash tools/run_test.sh gpu          (one process on the graphics card)
-#   bash tools/run_test.sh 3            (numpy with 3 threads)
+#   bash tools/run_test.sh 3 quick      (whole pictures and unscaled crops, 3 threads)
+#   bash tools/run_test.sh 3 wide       (then the slow search for what was not found)
 #   bash tools/run_test.sh other PATH   (the other detector, PATH = its src folder)
+# "gpu" instead of a number of threads uses the graphics card.
 # Each takes parts nobody has taken yet. A part that was cut off continues when its folder
 # in _data/wm/test/taken is removed. RUNNER replaces "python", e.g. with a wrapper.
 set -eu
@@ -35,13 +36,22 @@ if [ "$1" = other ]; then
   parts other-none 6 --sets "$ai,$photos,web-pages-b" --limit 10
   exit
 fi
-run=("${python[@]}" tools/measure.py --decide)
+run=("${python[@]}" tools/measure.py)
 [ "$1" = gpu ] || run+=(--threads "$1")
-parts photos 6 --sets "$photos" --limit 150
-parts ai 6 --sets "$ai" --limit 25
-parts made 18 --sets "$made" --limit 40 --conditions "original,$edits"
-parts photos-edited 6 --sets "$photos" --limit 75 --conditions "$edits" --rotate
-parts ai-edited 6 --sets "$ai" --limit 15 --conditions "$edits" --rotate
-parts web 1 --sets web-pages-b --limit 25
-parts web-edited 1 --sets web-pages-b --limit 25 --conditions "$edits" --rotate
-parts nb3 1 --sets viralio-nb3 --limit 80 --conditions "original,$edits"
+all() { # name of the pass, options: every picture and edit of the protocol
+  local pass=$1
+  shift
+  parts "$pass-made" 6 "$@" --sets "$made" --limit 40 --conditions "original,$edits"
+  parts "$pass-photos" 4 "$@" --sets "$photos" --limit 150
+  parts "$pass-ai" 4 "$@" --sets "$ai" --limit 25
+  parts "$pass-web" 1 "$@" --sets web-pages-b --limit 25
+  parts "$pass-photos-edited" 2 "$@" --sets "$photos" --limit 75 --conditions "$edits" --rotate
+  parts "$pass-ai-edited" 2 "$@" --sets "$ai" --limit 15 --conditions "$edits" --rotate
+  parts "$pass-web-edited" 1 "$@" --sets web-pages-b --limit 25 --conditions "$edits" --rotate
+  parts "$pass-nb3" 1 "$@" --sets viralio-nb3 --limit 80 --conditions "original,$edits"
+}
+if [ "${2:-quick}" = quick ]; then
+  all quick --stages whole,native
+else # the slow search, for everything the first pass did not find
+  all wide --stages wide --unless-found "$out"/quick-*.csv
+fi
