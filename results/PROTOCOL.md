@@ -23,8 +23,8 @@ after everyday edits?
 ## Pictures
 
 - The test sets are listed in `tools/sets.py` with `split="test"`. From each set the first
-  pictures in file order are taken: 80 from sets with a pattern, 50 from other image
-  models, 250 from each of the two photo sets, 50 web page screenshots; all of them where
+  pictures in file order are taken: 40 from sets with a pattern, 25 from other image
+  models, 150 from each of the two photo sets, 25 web page screenshots; all of them where
   a set is smaller. The numbers are set by the time a full search takes.
 - Exact copies (SHA-256) are used once. Every picture behind the first version's templates
   is left out, by hash, in all sets.
@@ -40,7 +40,8 @@ after everyday edits?
 
 - Pictures with a pattern: `original`, `jpeg75`, `jpeg50`, `crop_jpeg75`, `share` and
   `shot_jpeg85`, each on every picture.
-- Pictures without a pattern: `original` on every picture, then one more run in which each
+- Pictures without a pattern: `original` on every picture, then one more run on the first
+  75 of each photo set, 15 of each other image model and 25 web pages, in which each
   picture gets one of the other five edits, taking turns.
 
 ## What is reported
@@ -53,8 +54,8 @@ after everyday edits?
 ## Side by side
 
 ArthurWarlop's SynthID-AI-Watermark-Detector v0.3 (commit `bc51321`), unmodified, with its
-own patterns and thresholds, on a part of the same pictures and edits: the first 20 of each
-set with a pattern under `original`, `jpeg75`, `share` and `shot_jpeg85`, and the first 15
+own patterns and thresholds, on a part of the same pictures and edits: the first 10 of each
+set with a pattern under `original`, `jpeg75`, `share` and `shot_jpeg85`, and the first 10
 of each set without one under `original`. Both detectors are compared on exactly these
 files. It is limited to this part because of its running time. Some of these datasets were
 used by that project in its own published tests.
@@ -63,6 +64,13 @@ used by that project in its own published tests.
 
 `viralio-nb3` (99 Nano Banana 3 pictures) was looked at during development because no other
 public set of that model was found. Its result is reported as such.
+
+## Change before the first result
+
+The test was first started with about twice as many pictures. The computer crashed after
+some 50 of them. Nobody had looked at their scores; they were set aside, and the test began
+again from the start with the smaller numbers above, because it now has to run on four CPU
+threads. Patterns, thresholds and program did not change.
 
 ## Commands
 

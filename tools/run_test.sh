@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# The test of results/PROTOCOL.md, cut into parts. Start several of these side by side:
+# The test of results/PROTOCOL.md, cut into parts. One of these, or several side by side:
 #   bash tools/run_test.sh gpu          (one process on the graphics card)
 #   bash tools/run_test.sh 3            (numpy with 3 threads)
 #   bash tools/run_test.sh other PATH   (the other detector, PATH = its src folder)
 # Each takes parts nobody has taken yet. A part that was cut off continues when its folder
-# in _data/wm/test/taken is removed.
+# in _data/wm/test/taken is removed. RUNNER replaces "python", e.g. with a wrapper.
 set -eu
+read -ra python <<<"${RUNNER:-python}"
 cd "$(dirname "$0")/.."
 out=_data/wm/test
 mkdir -p "$out/taken"
@@ -29,18 +30,18 @@ parts() { # name, number of parts, options
 }
 
 if [ "$1" = other ]; then
-  run=(python tools/compare_other.py --package "$2")
-  parts other-made 6 --sets "$made" --limit 20 --conditions original,jpeg75,share,shot_jpeg85
-  parts other-none 6 --sets "$ai,$photos,web-pages-b" --limit 15
+  run=("${python[@]}" tools/compare_other.py --package "$2")
+  parts other-made 6 --sets "$made" --limit 10 --conditions original,jpeg75,share,shot_jpeg85
+  parts other-none 6 --sets "$ai,$photos,web-pages-b" --limit 10
   exit
 fi
-run=(python tools/measure.py --decide)
+run=("${python[@]}" tools/measure.py --decide)
 [ "$1" = gpu ] || run+=(--threads "$1")
-parts photos 6 --sets "$photos" --limit 250
-parts ai 6 --sets "$ai" --limit 50
-parts made 18 --sets "$made" --limit 80 --conditions "original,$edits"
-parts photos-edited 6 --sets "$photos" --limit 250 --conditions "$edits" --rotate
-parts ai-edited 6 --sets "$ai" --limit 50 --conditions "$edits" --rotate
-parts web 1 --sets web-pages-b --limit 50
-parts web-edited 1 --sets web-pages-b --limit 50 --conditions "$edits" --rotate
+parts photos 6 --sets "$photos" --limit 150
+parts ai 6 --sets "$ai" --limit 25
+parts made 18 --sets "$made" --limit 40 --conditions "original,$edits"
+parts photos-edited 6 --sets "$photos" --limit 75 --conditions "$edits" --rotate
+parts ai-edited 6 --sets "$ai" --limit 15 --conditions "$edits" --rotate
+parts web 1 --sets web-pages-b --limit 25
+parts web-edited 1 --sets web-pages-b --limit 25 --conditions "$edits" --rotate
 parts nb3 1 --sets viralio-nb3 --limit 80 --conditions "original,$edits"
