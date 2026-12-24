@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# The test of results/PROTOCOL.md, cut into parts. Start several of these side by side:
+#   bash tools/run_test.sh gpu          (one process on the graphics card)
+#   bash tools/run_test.sh 3            (numpy with 3 threads)
+#   bash tools/run_test.sh other PATH   (the other detector, PATH = its src folder)
+# Each takes parts nobody has taken yet. A part that was cut off continues when its folder
+# in _data/wm/test/taken is removed.
+set -eu
+cd "$(dirname "$0")/.."
+out=_data/wm/test
+mkdir -p "$out/taken"
+edits=jpeg75,jpeg50,crop_jpeg75,share,shot_jpeg85
+ai=bench/FLUX.2-pro,bench/FLUX.2_max,bench/Seedream-4.5,bench/Seedream-5.0
+ai=$ai,bench/HunyuanImage-3.0,bench/GLM-Image,bench/kling_v2_1,bench/Qwen-Image-2.0-pro
+ai=$ai,bench/GPT-Image-1,bench/GPT-Image-1.5,midjourney-b
+photos=div2k,own-real
+made=bench/nano-banana-2.0,bench/nano-banana-pro,bench/Imagen-4.0,bench/Imagen-4.0-Ultra
+made=$made,kaupane,exdysa,saunak,own-banana,own-nb2,own-nbp,own-nb2lite
+made=$made,bench/gpt-image-2,own-gpt
+
+parts() { # name, number of parts, options
+  local name=$1 count=$2 i
+  shift 2
+  for ((i = 0; i < count; i++)); do
+    mkdir "$out/taken/$name-$i" 2>/dev/null || continue
+    echo "$(date +%T) $name-$i"
+    "${run[@]}" "$@" --split test --shard "$i" --shards "$count" --out "$out/$name-$i.csv"
+  done
+}
+
+if [ "$1" = other ]; then
+  run=(python tools/compare_other.py --package "$2")
+  parts other-made 6 --sets "$made" --limit 20 --conditions original,jpeg75,share,shot_jpeg85
+  parts other-none 6 --sets "$ai,$photos,web-pages-b" --limit 15
+  exit
+fi
+run=(python tools/measure.py --decide)
+[ "$1" = gpu ] || run+=(--threads "$1")
+parts photos 6 --sets "$photos" --limit 250
+parts ai 6 --sets "$ai" --limit 50
+parts made 18 --sets "$made" --limit 80 --conditions "original,$edits"
+parts photos-edited 6 --sets "$photos" --limit 250 --conditions "$edits" --rotate
+parts ai-edited 6 --sets "$ai" --limit 50 --conditions "$edits" --rotate
+parts web 1 --sets web-pages-b --limit 50
+parts web-edited 1 --sets web-pages-b --limit 50 --conditions "$edits" --rotate
+parts nb3 1 --sets viralio-nb3 --limit 80 --conditions "original,$edits"

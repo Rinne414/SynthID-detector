@@ -1,0 +1,55 @@
+# Pictures used
+
+None of these pictures are in this repository. The patterns are averages over hundreds of
+pictures and contain no picture content. All datasets are on Hugging Face; the revision is
+the one that was downloaded in December 2026.
+
+## Building the patterns
+
+| Pattern | Pictures | Dataset | Revision | Licence |
+|---|---|---|---|---|
+| `google` | 900 Nano Banana, 900 Nano Banana 2, 900 Nano Banana Pro | [lioooox/T2I-CoReBench-Images](https://huggingface.co/datasets/lioooox/T2I-CoReBench-Images) | `2350e0f6` | Apache-2.0 |
+| `google-2024` | 899 Gemini 2.0 Flash | the same | `2350e0f6` | Apache-2.0 |
+| `openai` | 354 gpt-image-2 | [bigdatamark/synthid-research](https://huggingface.co/datasets/bigdatamark/synthid-research) | `af707a1b` | CC-BY-4.0 |
+
+`python tools/build_patterns.py` repeats this. Every eighth picture of each source was left
+out and used for development instead.
+
+## Development
+
+Looked at many times while the method was being worked out, so no result from them counts
+as a test: the left-out pictures above, the Imagen 4 pictures of T2I-CoReBench-Images,
+Gemini 3.1 Flash Image pictures of synthid-research, and
+
+| Dataset | Revision | Licence |
+|---|---|---|
+| [Goku-OpenLab/nano-banana-pro-prompts-datasets](https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets) | `e1ae20e6` | CC-BY-4.0 |
+| [Goku-OpenLab/gpt-image-2-prompts-datasets](https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets) | `5d347be7` | CC-BY-4.0 |
+| [viralio/nano-banana-3-prompts](https://huggingface.co/datasets/viralio/nano-banana-3-prompts) | `3e927dc2` | CC-BY-4.0 |
+
+## Setting the thresholds ("design" sets)
+
+Pictures without either pattern. The names are those in `tools/sets.py`.
+
+| Set | Dataset | Revision | Licence |
+|---|---|---|---|
+| `pexels` (photos) | [ujin-song/pexels-image-60k](https://huggingface.co/datasets/ujin-song/pexels-image-60k) | `714c2603` | MIT |
+| `web-pages-a` (screenshots, one half) | [Zexanima/website_screenshots_image_dataset](https://huggingface.co/datasets/Zexanima/website_screenshots_image_dataset) | `61adb4bc` | MIT |
+| `midjourney-a` | [ehristoforu/midjourney-images](https://huggingface.co/datasets/ehristoforu/midjourney-images) | `ae572582` | MIT |
+| `flux2-a`, `qwen-image-a` | bigdatamark/synthid-research | `af707a1b` | CC-BY-4.0 |
+| `flux2-dev-a`, `seedream-a`, `gpt15-a` | lioooox/T2I-CoReBench-Images | `2350e0f6` | Apache-2.0 |
+
+## The test
+
+Not scored before the patterns, thresholds and [the protocol](PROTOCOL.md) were final.
+
+| Set | Dataset | Revision | Licence |
+|---|---|---|---|
+| `bench/*` (15 image models) | [Qwen/Qwen-Image-Bench](https://huggingface.co/datasets/Qwen/Qwen-Image-Bench) | `d2493deb` | Apache-2.0 |
+| `saunak` (Nano Banana) | [SaunakSS/nano-banana-synthetic-images-1500](https://huggingface.co/datasets/SaunakSS/nano-banana-synthetic-images-1500) | `ad3a8487` | CC-BY-4.0 |
+| `exdysa` (Nano Banana Pro) | [exdysa/nano-banana-pro-generated-1k-clone](https://huggingface.co/datasets/exdysa/nano-banana-pro-generated-1k-clone) | `139b0c85` | MIT |
+| `kaupane` (Nano Banana Pro) | [kaupane/nano-banana-pro-gen](https://huggingface.co/datasets/kaupane/nano-banana-pro-gen) | `5c61390a` | none stated; only measured |
+| `midjourney-b` | [saq1b/midjourney-v6.1](https://huggingface.co/datasets/saq1b/midjourney-v6.1) | `97a3ff2a` | MIT |
+| `div2k` (photos) | [yangtao9009/DIV2K](https://huggingface.co/datasets/yangtao9009/DIV2K) | `2b92266e` | Apache-2.0 on the copy; the original is for research |
+| `web-pages-b` (screenshots, other half) | Zexanima/website_screenshots_image_dataset | `61adb4bc` | MIT |
+| `own-*` | the maintainer's own collection: web photos and pictures from known models | | not published |

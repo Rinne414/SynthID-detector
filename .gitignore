@@ -2,3 +2,7 @@ __pycache__/
 test_images/
 *.pyc
 _data/
+/patterns/
+.pytest_cache/
+.ruff_cache/
+node_modules/

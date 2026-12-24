@@ -1,0 +1,235 @@
+"""Turn the CSV files of a test run into results/RESULTS.md and docs/results.json.
+
+    python tools/report.py test_a.csv test_b.csv --other other_a.csv --date 2026-12-24
+
+Applies nothing but the thresholds in docs/patterns.json. docs/results.json holds the
+few numbers the page shows.
+"""
+
+import argparse
+import csv
+import json
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
+
+import edits  # noqa: E402
+import sets  # noqa: E402
+
+from pattern_detector.patterns import load_info  # noqa: E402
+
+COMPANY = {"google": "google", "google-2024": "google", "openai": "openai"}
+PHOTOS = {"div2k", "own-real"}
+PAGE_ROWS = ("original", "jpeg75", "jpeg50", "crop_jpeg75", "share", "shot_jpeg85")
+
+
+def interval(k, n):
+    """95 % Wilson interval of a share."""
+    if not n:
+        return 0.0, 1.0
+    z, p = 1.96, k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def read_ours(paths):
+    """{(set, key, condition): company or None}, deciding as the detector does."""
+    limits = load_info()["thresholds"]
+    found = {}
+    for path in paths:
+        with open(path, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                at = row["set"], row["key"], row["condition"]
+                found.setdefault(at, None)
+                if row["stage"] == "none" or found[at]:
+                    continue
+                margins = [
+                    (float(row[name]) - limit, name)
+                    for name, limit in limits[row["stage"]].items()
+                    if row[name]
+                ]
+                if margins and max(margins)[0] >= 0:
+                    found[at] = COMPANY[max(margins)[1]]
+    return found
+
+
+def read_other(paths):
+    found = {}
+    for path in paths:
+        with open(path, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                at = row["set"], row["key"], row["condition"]
+                found[at] = row["found"].lower() or None
+    return found
+
+
+def without_repeats(found, design):
+    """Use a picture once: not if it set a threshold, and only in the first set it is in."""
+    order = {s.name: i for i, s in enumerate(sets.SETS)}
+    seen = {}
+    for path in design:
+        with open(path, encoding="utf-8", newline="") as f:
+            seen.update((row["key"], None) for row in csv.DictReader(f))
+    kept = {}
+    for at in sorted(found, key=lambda at: order[at[0]]):
+        if seen.setdefault(at[1], at[0]) == at[0]:
+            kept[at] = found[at]
+    print(
+        f"{len(found) - len(kept)} rows of repeated pictures left out", file=sys.stderr
+    )
+    return kept
+
+
+def count(found, group_of):
+    """{(group, condition): [right answers or false finds, images]}"""
+    table = defaultdict(lambda: [0, 0])
+    for (name, _, condition), company in found.items():
+        truth = COMPANY.get(sets.BY_NAME[name].truth)
+        hit = company == truth if truth else company is not None
+        cell = table[group_of(name), condition]
+        cell[0] += hit
+        cell[1] += 1
+    return table
+
+
+def kind(name):
+    truth = COMPANY.get(sets.BY_NAME[name].truth)
+    if truth:
+        return truth
+    if name in PHOTOS:
+        return "photos"
+    return "web pages" if name.startswith("web-pages") else "other AI"
+
+
+def percent(cell, digits=0):
+    k, n = cell
+    return f"{100 * k / n:.{digits}f}%" if n else ""
+
+
+def full(cell):
+    low, high = interval(*cell)
+    return f"{percent(cell, 1)} ({cell[0]}/{cell[1]}, {100 * low:.1f}-{100 * high:.1f})"
+
+
+def markdown(rows):
+    lines = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
+    return "\n".join(lines + ["| " + " | ".join(r) + " |" for r in rows[1:]])
+
+
+def by_group(found, group_of, wanted, form=full):
+    table = count(found, group_of)
+    conditions = [c for c in edits.CONDITIONS if any((g, c) in table for g in wanted)]
+    rows = [["", *wanted]]
+    for c in conditions:
+        rows.append(
+            [c, *(form(table[g, c]) if (g, c) in table else "" for g in wanted)]
+        )
+    return markdown(rows)
+
+
+def by_set(found):
+    table = count(found, lambda name: name)
+    names = [s.name for s in sets.SETS if any(k[0] == s.name for k in table)]
+    conditions = [c for c in edits.CONDITIONS if any((n, c) in table for n in names)]
+    rows = [["Set", "Truth", *conditions]]
+    for n in names:
+        cells = [table[n, c] if (n, c) in table else [0, 0] for c in conditions]
+        shown = [f"{k}/{m}" if m else "" for k, m in cells]
+        rows.append([n, sets.BY_NAME[n].truth, *shown])
+    return markdown(rows)
+
+
+def all_edits(found, wanted):
+    """False finds over the edited pictures of one kind, all edits together."""
+    table = count(found, kind)
+    cells = [v for (g, c), v in table.items() if g == wanted and c != "original"]
+    return [sum(c[0] for c in cells), sum(c[1] for c in cells)]
+
+
+def comparison(ours, other):
+    shared = ours.keys() & other.keys()
+    a, b = ({k: v for k, v in f.items() if k in shared} for f in (ours, other))
+    a, b = count(a, kind), count(b, kind)
+    rows = [["Pictures", "Edit", "This version", "ArthurWarlop v0.3"]]
+    order = {c: i for i, c in enumerate(edits.CONDITIONS)}
+    kinds = ("google", "openai", "photos", "other AI", "web pages")
+    for group, condition in sorted(a, key=lambda k: (kinds.index(k[0]), order[k[1]])):
+        cell = group, condition
+        rows.append([group, condition, full(a[cell]), full(b[cell])])
+    return markdown(rows)
+
+
+def page_numbers(found, date):
+    table = count(found, kind)
+    real, other = table["photos", "original"], table["other AI", "original"]
+    rows = [
+        [c, percent(table["google", c]), percent(table["openai", c])] for c in PAGE_ROWS
+    ]
+    images = len({(s, k) for s, k, _ in found if kind(s) in ("google", "openai")})
+    page = {
+        "falseReal": percent(real, 1),
+        "falseOther": percent(other, 1),
+        "images": f"{images:,}",
+        "date": date,
+    }
+    return {"page": page, "table": rows}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("ours", nargs="+")
+    p.add_argument("--other", nargs="*", default=[])
+    p.add_argument(
+        "--design", nargs="*", default=[], help="CSV files of the calibration"
+    )
+    p.add_argument("--date", required=True)
+    args = p.parse_args()
+    ours = without_repeats(read_ours(args.ours), args.design)
+    seen = {k: v for k, v in ours.items() if sets.BY_NAME[k[0]].split == "seen"}
+    ours = {k: v for k, v in ours.items() if k not in seen}
+    other = read_other(args.other)
+    negatives = ("photos", "other AI", "web pages")
+    parts = [
+        "# Test results",
+        f"Scored {args.date} as laid down in [PROTOCOL.md](PROTOCOL.md). Made by "
+        "`tools/report.py`; in brackets: count and 95 % interval.",
+        "## Pattern found, by company",
+        by_group(ours, kind, ("google", "openai")),
+        "## False finds in pictures without a pattern",
+        by_group(ours, kind, negatives),
+        "All edits together: "
+        + "; ".join(f"{g} {full(all_edits(ours, g))}" for g in negatives)
+        + ".",
+        "## Every set",
+        "Pictures found / pictures tested. For sets without a pattern these are false finds.",
+        by_set(ours),
+    ]
+    if seen:
+        parts += [
+            "## Looked at during development, so not a test",
+            by_group(seen, lambda name: name, ("viralio-nb3",)),
+        ]
+    if other:
+        parts += [
+            "## Side by side with ArthurWarlop's detector",
+            "Same pictures, same edits. Found means the right company was named; for "
+            "pictures without a pattern, that any was named.",
+            comparison(ours, other),
+        ]
+    parts += [
+        "## The edits",
+        "\n".join(f"- `{k}`: {v}" for k, v in edits.DESCRIPTIONS.items()),
+    ]
+    (ROOT / "results" / "RESULTS.md").write_text("\n\n".join(parts) + "\n", "utf-8")
+    page = json.dumps(page_numbers(ours, args.date), indent=1, ensure_ascii=False)
+    (ROOT / "docs" / "results.json").write_text(page + "\n", "utf-8")
+    print("\n\n".join(parts))
+
+
+if __name__ == "__main__":
+    main()
