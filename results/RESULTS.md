@@ -6,18 +6,18 @@ Scored 2026-12-25 as laid down in [PROTOCOL.md](PROTOCOL.md). Made by `tools/rep
 
 |  | google | openai |
 |---|---|---|
-| original | 95.4% (310/325, 92.5-97.2) | 42.5% (34/80, 32.3-53.4) |
-| jpeg75 | 90.8% (295/325, 87.1-93.5) | 42.5% (34/80, 32.3-53.4) |
-| jpeg50 | 81.8% (266/325, 77.3-85.7) | 38.8% (31/80, 28.8-49.7) |
-| share | 89.5% (291/325, 85.7-92.4) | 43.8% (35/80, 33.4-54.7) |
-| crop_jpeg75 | 69.5% (226/325, 64.3-74.3) | 35.0% (28/80, 25.5-45.9) |
-| shot_jpeg85 | 65.8% (214/325, 60.5-70.8) | 38.8% (31/80, 28.8-49.7) |
+| original | 96.6% (314/325, 94.0-98.1) | 42.5% (34/80, 32.3-53.4) |
+| jpeg75 | 93.5% (304/325, 90.3-95.7) | 42.5% (34/80, 32.3-53.4) |
+| jpeg50 | 84.9% (276/325, 80.6-88.4) | 38.8% (31/80, 28.8-49.7) |
+| share | 92.6% (301/325, 89.2-95.0) | 43.8% (35/80, 33.4-54.7) |
+| crop_jpeg75 | 77.5% (252/325, 72.7-81.7) | 35.0% (28/80, 25.5-45.9) |
+| shot_jpeg85 | 84.9% (276/325, 80.6-88.4) | 38.8% (31/80, 28.8-49.7) |
 
 ## False finds in pictures without a pattern
 
 |  | photos | other AI | web pages |
 |---|---|---|---|
-| original | 0.3% (1/300, 0.1-1.9) | 0.4% (1/275, 0.1-2.0) | 0.0% (0/25, 0.0-13.3) |
+| original | 0.7% (2/300, 0.2-2.4) | 0.4% (1/275, 0.1-2.0) | 0.0% (0/25, 0.0-13.3) |
 | jpeg75 | 0.0% (0/30, 0.0-11.4) | 3.0% (1/33, 0.5-15.3) | 0.0% (0/5, 0.0-43.4) |
 | jpeg50 | 0.0% (0/30, 0.0-11.4) | 3.0% (1/33, 0.5-15.3) | 0.0% (0/5, 0.0-43.4) |
 | share | 0.0% (0/30, 0.0-11.4) | 0.0% (0/33, 0.0-10.4) | 0.0% (0/5, 0.0-43.4) |
@@ -26,20 +26,29 @@ Scored 2026-12-25 as laid down in [PROTOCOL.md](PROTOCOL.md). Made by `tools/rep
 
 All edits together: photos 0.0% (0/150, 0.0-2.5); other AI 1.2% (2/165, 0.3-4.3); web pages 0.0% (0/25, 0.0-13.3).
 
+## Wrong company named
+
+In 6 of 2,430 checks of pictures with a pattern:
+
+| Set | Picture | Named | Edits |
+|---|---|---|---|
+| bench/Imagen-4.0 | `6527ea7a943163e7` | openai | jpeg50 |
+| own-gpt | `de2608abb88691ee` | google | original, jpeg75, jpeg50, share, shot_jpeg85 |
+
 ## Every set
 
 Pictures found / pictures tested. For sets without a pattern these are false finds.
 
 | Set | Truth | original | jpeg75 | jpeg50 | share | crop_jpeg75 | shot_jpeg85 |
 |---|---|---|---|---|---|---|---|
-| bench/nano-banana-2.0 | google | 40/40 | 35/40 | 33/40 | 39/40 | 31/40 | 35/40 |
+| bench/nano-banana-2.0 | google | 40/40 | 35/40 | 33/40 | 39/40 | 30/40 | 35/40 |
 | bench/nano-banana-pro | google | 39/40 | 39/40 | 38/40 | 39/40 | 37/40 | 39/40 |
 | bench/Imagen-4.0 | google | 40/40 | 40/40 | 34/40 | 39/40 | 33/40 | 37/40 |
 | bench/Imagen-4.0-Ultra | google | 40/40 | 38/40 | 34/40 | 40/40 | 32/40 | 34/40 |
-| kaupane | google | 40/40 | 40/40 | 39/40 | 40/40 | 37/40 | 9/40 |
+| kaupane-b | google | 40/40 | 40/40 | 39/40 | 40/40 | 39/40 | 40/40 |
 | exdysa | google | 40/40 | 40/40 | 39/40 | 40/40 | 38/40 | 40/40 |
-| saunak | google | 35/40 | 29/40 | 21/40 | 22/40 | 0/40 | 0/40 |
-| own-banana | google | 9/10 | 9/10 | 9/10 | 9/10 | 8/10 | 5/10 |
+| saunak-b | google | 39/40 | 38/40 | 31/40 | 32/40 | 25/40 | 28/40 |
+| own-banana | google | 9/10 | 9/10 | 9/10 | 9/10 | 8/10 | 8/10 |
 | own-nb2 | google | 2/3 | 2/3 | 2/3 | 2/3 | 0/3 | 1/3 |
 | own-nb2lite | google | 25/32 | 23/32 | 17/32 | 21/32 | 10/32 | 14/32 |
 | bench/gpt-image-2 | openai | 0/40 | 0/40 | 0/40 | 1/40 | 0/40 | 0/40 |
@@ -55,20 +64,22 @@ Pictures found / pictures tested. For sets without a pattern these are false fin
 | bench/GPT-Image-1 | none | 0/25 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
 | bench/GPT-Image-1.5 | none | 0/25 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
 | midjourney-b | none | 0/25 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| div2k | none | 0/150 | 0/15 | 0/15 | 0/15 | 0/15 | 0/15 |
+| div2k | none | 1/150 | 0/15 | 0/15 | 0/15 | 0/15 | 0/15 |
 | own-real | none | 1/150 | 0/15 | 0/15 | 0/15 | 0/15 | 0/15 |
 | web-pages-b | none | 0/25 | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 |
 
-## Looked at during development, so not a test
+## Looked at before, so not a test
 
-|  | viralio-nb3 |
-|---|---|
-| original | 91.2% (73/80, 83.0-95.7) |
-| jpeg75 | 85.0% (68/80, 75.6-91.2) |
-| jpeg50 | 67.5% (54/80, 56.6-76.8) |
-| share | 67.5% (54/80, 56.6-76.8) |
-| crop_jpeg75 | 26.2% (21/80, 17.9-36.8) |
-| shot_jpeg85 | 67.5% (54/80, 56.6-76.8) |
+`viralio-nb3`: during development. The other two: in the first test, which led to a change (see the protocol); their scores are from before the change.
+
+|  | kaupane | saunak | viralio-nb3 |
+|---|---|---|---|
+| original | 100.0% (40/40, 91.2-100.0) | 87.5% (35/40, 73.9-94.5) | 91.2% (73/80, 83.0-95.7) |
+| jpeg75 | 100.0% (40/40, 91.2-100.0) | 72.5% (29/40, 57.2-83.9) | 85.0% (68/80, 75.6-91.2) |
+| jpeg50 | 97.5% (39/40, 87.1-99.6) | 52.5% (21/40, 37.5-67.1) | 67.5% (54/80, 56.6-76.8) |
+| share | 100.0% (40/40, 91.2-100.0) | 55.0% (22/40, 39.8-69.3) | 67.5% (54/80, 56.6-76.8) |
+| crop_jpeg75 | 92.5% (37/40, 80.1-97.4) | 0.0% (0/40, 0.0-8.8) | 26.2% (21/80, 17.9-36.8) |
+| shot_jpeg85 | 22.5% (9/40, 12.3-37.5) | 0.0% (0/40, 0.0-8.8) | 67.5% (54/80, 56.6-76.8) |
 
 ## Side by side with ArthurWarlop's detector
 
@@ -76,10 +87,10 @@ Same pictures, same edits. Found means the right company was named; for pictures
 
 | Pictures | Edit | This version | ArthurWarlop v0.3 |
 |---|---|---|---|
-| google | original | 92.5% (86/93, 85.3-96.3) | 75.3% (70/93, 65.6-82.9) |
-| google | jpeg75 | 87.1% (81/93, 78.8-92.5) | 50.5% (47/93, 40.6-60.5) |
-| google | share | 87.1% (81/93, 78.8-92.5) | 9.7% (9/93, 5.2-17.4) |
-| google | shot_jpeg85 | 65.6% (61/93, 55.5-74.5) | 0.0% (0/93, 0.0-4.0) |
+| google | original | 94.6% (88/93, 88.0-97.7) | 77.4% (72/93, 67.9-84.7) |
+| google | jpeg75 | 90.3% (84/93, 82.6-94.8) | 52.7% (49/93, 42.6-62.5) |
+| google | share | 89.2% (83/93, 81.3-94.1) | 7.5% (7/93, 3.7-14.7) |
+| google | shot_jpeg85 | 81.7% (76/93, 72.7-88.3) | 0.0% (0/93, 0.0-4.0) |
 | openai | original | 40.0% (8/20, 21.9-61.3) | 0.0% (0/20, 0.0-16.1) |
 | openai | jpeg75 | 40.0% (8/20, 21.9-61.3) | 0.0% (0/20, 0.0-16.1) |
 | openai | share | 45.0% (9/20, 25.8-65.8) | 0.0% (0/20, 0.0-16.1) |

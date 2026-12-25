@@ -1,181 +1,195 @@
-# AI-Image Detectors
+# Google and OpenAI pattern check
 
-This repo now contains **two** detectors:
+Image models from Google and OpenAI leave a fixed pattern in the pictures they make. It is
+too faint to see, but it is nearly the same in every picture, so it can be looked for.
+This tool does that.
 
-1. **`ai_detector/` — learned, generator-agnostic (recommended).** A CLIP + linear
-   probe that answers "is this AI-generated?" for one image and **generalizes to
-   generators it never saw** (held-out AUC ~0.99). See
-   [`ai_detector/README.md`](ai_detector/README.md).
-2. **`detect.py` — watermark-template matcher (research/broken).** The original
-   idea below. It does **not** work on new images — keep reading.
+**[Open the page](https://rinne414.github.io/SynthID-detector/)**, drop a picture, and it
+says "Google pattern found", "OpenAI pattern found" or "Not found". Everything is computed
+in your browser and the picture stays on your device. The same check runs on the
+[command line](#command-line).
 
-> ### ⚠️ The watermark-template detector does not generalize
-> Validation (leave-one-out and a 110-image held-out test) showed `detect.py` only
-> scores high on the exact images used to build each template — **self-correlation**.
-> On a *new* AI image it returns ~0, the same as a real photo: it detected **0 of 33**
-> held-out AI images. The high scores in the demo come entirely from testing on the
-> template's own training images. Use `ai_detector/` for real detection, or Google's
-> [SynthID Detector](https://blog.google/innovation-and-ai/products/google-synthid-ai-content-detector/) / OpenAI Verify for authoritative watermark reads.
+- **Found** means that the picture, or a picture inside it, came out of one of the models
+  listed below. False finds happen; see the test.
+- **Not found does not mean that a picture is real.** Other AI models leave nothing to find
+  here, and compression or editing can erase the pattern.
+- The tool does not decode SynthID, Google's watermark. The pattern may be the watermark
+  itself or another trace of how these models make pictures. For a reading of the real
+  watermark, use the [official checks](#official-checks).
 
----
+## How well it works
 
-## Watermark-template detector (`detect.py`) — original design
+Tested on 2026-12-25 with pictures that took no part in building the patterns or setting
+the needed strengths. How often the right company was named:
 
-Detects invisible watermarks in AI-generated images from:
-- **Google Gemini Nano Banana Pro** (SynthID)
-- **Google Gemini Nano Banana 2** (SynthID)
-- **OpenAI GPT-Image2**
+| Picture | Google models (325 pictures) | OpenAI, collected on the web (40) | OpenAI, 1024 × 1024 (40) |
+|---|---|---|---|
+| As published | 97% | 34 | 0 |
+| Saved as JPEG 75 | 94% | 34 | 0 |
+| Saved as JPEG 50 | 85% | 31 | 0 |
+| Resized to 50-100 %, JPEG 80-90 | 93% | 34 | 1 |
+| Cropped, JPEG 75 | 78% | 28 | 0 |
+| Screenshot, JPEG 85 | 85% | 31 | 0 |
 
-Does NOT rely on metadata or EXIF — works on screenshots, re-saved images, and images with stripped metadata.
-**Caveat (measured): only matches images already in its templates; see the notice above.**
+How often a pattern was "found" in pictures that have none. More than half of these pictures
+were checked twice, as published and after one of the edits above:
 
-## Model coverage (as of July 2026)
-
-Watermark keys change with model releases, so each template only matches the model version it was built from.
-
-Even for the models below, "covered" only means the template was *built* from that
-model — it does **not** mean new images are detected (see the ⚠️ notice above; the
-method fails held-out). Templates were built May 2026.
-
-| Model | API ID | Template built from it? |
+| Pictures | False finds | 95 % interval |
 |---|---|---|
-| Nano Banana Pro | `gemini-3-pro-image` | yes (but no held-out detection) |
-| Nano Banana 2 | `gemini-3.1-flash-image` | yes (but no held-out detection) |
-| GPT-Image2 | `gpt-image-2` | yes, pre–May 19 2026 images ([OpenAI added SynthID + C2PA](https://openai.com/index/advancing-content-provenance/) after) |
-| Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | no (released June 30, 2026) |
-| Nano Banana (legacy) | `gemini-2.5-flash-image` | no |
+| Real photos | 2 of 450 checks (0.4 %) | 0.1-1.6 % |
+| Other AI models: FLUX.2, Seedream, Midjourney, Qwen, older GPT Image and others | 3 of 440 checks (0.7 %) | 0.2-2.0 % |
+| Screenshots of web pages | 0 of 50 checks | 0-7.1 % |
 
-## How it works
+The wrong company was named in 6 of 2,430 checks. Five of these are one picture from the
+OpenAI folder that matches the Google pattern strongly and may be filed wrongly.
 
-Each AI image model embeds a **fixed noise-level watermark pattern** in every generated image. This pattern is imperceptible to humans but statistically consistent across all images from the same model.
+Side by side with version 0.3 of
+[ArthurWarlop's detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector),
+unmodified, on the same files (a part of the test, because of its running time):
 
-1. **Build phase**: Average the noise residuals of many AI-generated images from the same source. Random content cancels out; the fixed watermark signal reinforces.
-2. **Detect phase**: Extract noise residual from a test image (subtract Gaussian-denoised version), then compute normalized correlation with known templates. High correlation = watermark present.
+| Pictures | This version | ArthurWarlop v0.3 |
+|---|---|---|
+| Google, as published | 88 of 93 | 72 of 93 |
+| Google, JPEG 75 | 84 of 93 | 49 of 93 |
+| Google, resized, JPEG 80-90 | 83 of 93 | 7 of 93 |
+| Google, screenshot, JPEG 85 | 76 of 93 | 0 of 93 |
+| OpenAI, as published | 8 of 20 | 0 of 20 |
+| False finds, photos and web pages | 0 of 30 | 0 of 30 |
+| False finds, other AI models | 1 of 110 | 2 of 110 |
 
-Based on research from [reverse-SynthID](https://github.com/aloshdenny/reverse-SynthID).
+A first run of the test showed that the search left out a common Google format,
+1408 × 768. It was added, and the two picture sets that had shown it were replaced by new
+pictures from the same sources. The rules, written down before each run, are in
+[results/PROTOCOL.md](results/PROTOCOL.md); every set is in
+[results/RESULTS.md](results/RESULTS.md).
 
-## Setup
+## Which models
+
+| Company | Models with the pattern | Evidence |
+|---|---|---|
+| Google | Nano Banana, Nano Banana 2, Nano Banana Pro | In the test, as published: 39 of 40, 42 of 43 and 119 of 120. Ten more of an unknown Nano Banana version: 9 |
+| Google | Imagen 4, Imagen 4 Ultra | In the test, as published: 40 of 40 each |
+| Google | Nano Banana 2 Lite | In the test, as published: 25 of 32 |
+| Google | Nano Banana 3 | Not in the test. 73 of 80 web pictures seen during development |
+| Google | Gemini 2.0 Flash (a pattern of its own) | Not in the test. Development pictures: 99 of 100 as published, 59 as JPEG 75. Not looked for in screenshots and resized crops |
+| OpenAI | GPT Image 2 | In the test, as published: 34 of 40 from the web, 0 of 40 from a set of 1024 × 1024 pictures, which have a different pattern |
+| OpenAI | GPT Image 2.5 | Not in the test. Development pictures, all 1254 × 1254: 20 of 20 |
+
+Model names and dates were checked on 2026-12-24 in
+[Google's list](https://ai.google.dev/gemini-api/docs/deprecations). Google also sells
+`gemini-nano-banana-2.1` (since 2026-10-06), for which no public picture set was found, so
+it is not tested. `gemini-2.5-flash-image` will be shut down on 2027-03-15.
+
+## Command line
+
+Python 3.10 or later.
 
 ```bash
 pip install -r requirements.txt
+python detect.py check picture.jpg
+python detect.py check -v folder/          # every score, whole folders
+python detect.py check --json *.png
+python detect.py check --quick folder/     # skip the search for screenshots and resized crops
 ```
 
-## Usage
+```
+picture.jpg: FOUND Google pattern, whole picture (strength 16.5, needed 5.0)
+photo.jpg: not found
+```
 
-### Step 1: Build templates (one-time)
+The strength is measured in standard deviations of the noise. `-t` replaces the needed
+strength. A check takes under a second when the pattern is seen in the whole picture. When
+nothing turns up, the search for screenshots and resized crops takes about 20 seconds in
+Python and 5 to 15 seconds in the browser.
 
-You need 10+ images per AI source. More images = better template.
+Exit codes: `0` nothing found, `1` a file could not be read, `2` Google, `3` OpenAI, `4` a
+pattern you made yourself. With several files, the first find counts.
+
+### A pattern of your own
+
+With enough pictures from one model you can look for its pattern, if it leaves one:
 
 ```bash
-python detect.py build \
-  --synthid path/to/nano_banana_pro_images/ \
-  --gptimage path/to/gpt_image2_images/ \
-  --nb2 path/to/nano_banana_2_images/
+python detect.py build --source mymodel=folder/
 ```
 
-### Step 2: Detect watermarks
+The pictures must be complete, neither cropped nor captured from a screen. In a try with 40
+other Nano Banana Pro pictures, a pattern made from 15 recognised all of them as PNG and 35
+as JPEG 75; one made from 50 recognised all of them both ways. `check` then uses the new
+pattern from `patterns/`. `gen_reference.py` makes pictures
+through the Gemini API (needs a paid key).
 
-```bash
-# Basic detection
-python detect.py check image.jpg
+## How it works
 
-# Verbose output with all scores
-python detect.py check -v image.jpg
+1. The picture is cut into 8 × 8 blocks, as JPEG does. Each frequency value is replaced by
+   a score that is large where a faint added signal would show and zero where compression
+   has already removed everything. This is what makes JPEG files work.
+2. The same scores, averaged over hundreds of pictures from one company, give the pattern:
+   what the pictures show cancels out, what they share remains. The pattern stretches with
+   the picture, so one square copy is enough for all formats.
+3. Scores and pattern are laid over each other at every offset. A match gives one sharp
+   peak. Tried are the whole picture (also turned, mirrored and inside plain borders),
+   then unscaled crops of the sizes these models make, then about 4,000 combinations of
+   scale and format, for screenshots and resized crops.
+4. The needed strengths were set on pictures without a pattern, then fixed, then tested.
 
-# Multiple images
-python detect.py check -v img1.png img2.jpg img3.webp
+`pattern_detector/` is the Python version and `docs/` is the page. The automated tests
+check that both get the same strengths. The kernel of the page is `wasm/kernel.ts`.
 
-# JSON output
-python detect.py check --json image.jpg
+## Where this comes from
 
-# Custom threshold (default: 0.08)
-python detect.py check -t 0.05 image.jpg
-```
+- **December 2025:** [reverse-SynthID](https://github.com/aloshdenny/reverse-SynthID)
+  showed that averaging Gemini pictures brings out a fixed pattern.
+- **16 May 2026:** this project started with that idea and three templates made from 12 to
+  14 pictures each, with a page that runs in the browser. Later tests showed that the
+  templates recognised only the pictures they were made from: 0 of 33 new AI pictures were
+  found. The README said so from July; the page kept saying the opposite until version 2.
+- **16 December 2026:** Arthur Warlop published
+  [SynthID-AI-Watermark-Detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector),
+  with patterns from public datasets that recognise new pictures.
+- **24 December 2026:** version 2 of this project, a new program. Its patterns are averages
+  over public datasets, partly the same ones. It contains no code and no pattern files from
+  the other two projects.
 
-## Output
+The pictures behind the patterns and the test, with licences:
+[results/DATASETS.md](results/DATASETS.md). `tools/build_patterns.py` makes the patterns
+again from them.
 
-```
-image.jpg: WATERMARK DETECTED - synthid (score=0.283)
-photo.png: no watermark detected
-```
+## Limits
 
-Exit codes:
-- `0` — no watermark detected
-- `1` — file error
-- `2` — SynthID detected (Nano Banana Pro)
-- `3` — GPT-Image2 detected
-- `4` — Nano Banana 2 detected
+- Crops and screenshots are found less often. At least half of the original must be visible,
+  and it must fill at least a fifth of the picture.
+- Pictures in unusual formats are found when they are complete, but mostly not after a
+  resized crop or a screenshot: that search knows ten common formats.
+- Each side needs at least 128 pixels. Small pictures and strong compression lose the
+  pattern first.
+- The patterns belong to the models of 2026. A new model may leave a different one.
+- Do not use this as the only proof of anything, in court, in the news or in moderation.
 
-## Performance
+## Official checks
 
-- **~46ms** per image (CPU only, no GPU needed)
-- Tested accuracy: AI images score 0.15-0.55, real photos score < 0.01
-- Dependencies: numpy, Pillow, scipy
+They read the watermark itself, so their answer counts for more. The picture is uploaded.
 
-## Robustness
+- Google: ask in the Gemini app whether a picture was made with Google AI, or use the
+  [SynthID Detector](https://synthid.com)
+- OpenAI: [Verify](https://openai.com/verify). OpenAI says that a negative answer there is
+  not conclusive either ([announcement](https://openai.com/index/advancing-content-provenance)).
 
-| Transformation | Survives? |
-|---|---|
-| JPEG compression | Yes |
-| Resize | Yes (resized to 512x512 internally) |
-| Screenshot (no crop) | Yes |
-| Format conversion | Yes |
-| Metadata stripping | Yes |
-| Crop | No |
-| Rotation | No |
+## The other detector: `ai_detector/`
 
-## Limitations
-
-- **Not 100% accurate** — false negatives can occur on heavily compressed images.
-- **Heavy JPEG compression kills the watermark** — if the image file is unusually small (e.g. 35KB for a 1024x1024 image), the watermark signal may be too degraded to detect. Check the file size before trusting a "no watermark" result.
-- **Only detects covered model versions** — each AI model version uses a different watermark key. Templates built from May 2026 images only work for those versions. Older Nano Banana versions (original, 1.5, early Pro) and **newer models like Nano Banana 2 Lite (released June 30, 2026)** will NOT be detected. See the coverage table above.
-- **GPT-Image2 changed after templates were built** — on May 19, 2026 OpenAI started embedding Google SynthID + C2PA manifests in every ChatGPT/API image. The `gptimage2` template was built from earlier images; detection of post-change images is unverified.
-- **Third-party platforms may strip watermarks** — images generated via API proxies or shared through social platforms (QQ, WeChat, Twitter, etc.) may have their watermark destroyed by re-processing, re-compression, or resizing.
-- Requires 10+ reference images per AI source to build templates
-- Different model versions may need separate templates
-- Template quality improves with more reference images (50+ ideal)
-- Threshold may need tuning per deployment
-
-## Updating templates
-
-Templates go stale whenever a model version ships with a new watermark key. To refresh or add coverage:
-
-1. **Collect 10+ reference images** from the target model. Options:
-   - `python gen_reference.py --model gemini-3.1-flash-lite-image --outdir refs/nb2lite --count 16` — requires a **billed** Gemini API key in `GOOGLE_API_KEY` (the free tier has zero quota for image-generation models)
-   - Download full-resolution originals from a model-labeled gallery (e.g. opennana.com — the source of the current templates)
-2. **Build the template**: `python detect.py build --source nb2lite=refs/nb2lite` (the `--source NAME=FOLDER` flag accepts any new model name; repeatable)
-3. **Export for the web UI**: `python export_web.py` (regenerates `docs/*.bin` + `docs/templates.json`)
-4. **Validate**: held-out images from the same model should score > 0.1; real photos and other models' images should stay < 0.02
-
-## Official verification tools
-
-For authoritative checks, prefer the vendors' own detectors — they read the actual watermark payload rather than a statistical fingerprint:
-
-- [Google SynthID Detector](https://blog.google/innovation-and-ai/products/google-synthid-ai-content-detector/) — portal for images/audio/video/text (early access via waitlist); SynthID verification is also built into the Gemini app, Chrome, and Google Search
-- **OpenAI Verify** — checks C2PA manifests and SynthID watermarks in OpenAI-generated images (all OpenAI images carry both since May 19, 2026)
-
-This tool remains useful for batch/offline checking, when those services are unavailable, and for images whose metadata was stripped.
-
-## Disclaimer
-
-This is an experimental research tool. It should **NOT** be used as the sole basis for legal decisions, journalism fact-checking, or content moderation. False positives and false negatives can occur. Always verify results with multiple methods.
-
-## TODO
-
-- [ ] Build a **Nano Banana 2 Lite** template (blocked: needs a billed Gemini API key, or a Lite-labeled image source — opennana.com has no Lite category yet)
-- [ ] Re-validate the `gptimage2` template against post–May 19, 2026 GPT-Image2 outputs (OpenAI added SynthID + C2PA)
-- [ ] Build stronger templates with 200+ images per model (currently 12-14)
-- [ ] Test against 50+ diverse real photos (phone cameras, DSLR, memes, screenshots) to validate false positive rate
-- [ ] Evaluate other generators for fixed watermark patterns (Grok Imagine, Seedance 2.0, Kakao — the latter adopted SynthID in 2026)
-- [ ] Investigate frequency-domain carrier detection for crop robustness
+A separate experiment that asks "does this look AI-generated?" with CLIP features. It needs
+no pattern, runs only in Python and was tested with pictures from Google and OpenAI models
+only. See [ai_detector/README.md](ai_detector/README.md).
 
 ## Files
 
-- `detect.py` — main detector (build + check)
-- `gen_reference.py` — generate reference images via the Gemini API (for template building)
-- `export_web.py` — export `templates/*.npy` to the web UI format in `docs/`
-- `templates/` — extracted watermark templates (.npy files)
-- `docs/` — client-side web UI (GitHub Pages) with quantized templates
-- `requirements.txt` — Python dependencies
-- `gemini-synthid.jpg` — reference fingerprint visualization
-- `gptimage2-fingerprint.jpg` — reference fingerprint visualization
+- `detect.py`: command line
+- `pattern_detector/`: the detector in Python
+- `docs/`: the page (GitHub Pages), the patterns and the needed strengths
+- `wasm/`: source of `docs/kernel.wasm` and how to build it
+- `tools/`: building patterns, setting the needed strengths, the test, the comparison
+- `results/`: protocol, datasets, all test results
+- `tests/`: automated tests, `python -m pytest`
+- `gen_reference.py`: makes reference pictures through the Gemini API
+
+MIT licence, see [LICENSE](LICENSE).

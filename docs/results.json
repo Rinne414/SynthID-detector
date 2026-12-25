@@ -1,39 +1,45 @@
 {
  "page": {
-  "falseReal": "0.3%",
-  "falseOther": "0.4%",
+  "realWrong": "2",
+  "realAll": "450",
+  "otherWrong": "3",
+  "otherAll": "440",
+  "webFound": "34",
+  "webAll": "40",
+  "squareFound": "0",
+  "squareAll": "40",
   "images": "405",
   "date": "2026-12-25"
  },
  "table": [
   [
    "original",
-   "95%",
+   "97%",
    "42%"
   ],
   [
    "jpeg75",
-   "91%",
+   "94%",
    "42%"
   ],
   [
    "jpeg50",
-   "82%",
+   "85%",
    "39%"
   ],
   [
    "crop_jpeg75",
-   "70%",
+   "78%",
    "35%"
   ],
   [
    "share",
-   "90%",
+   "93%",
    "44%"
   ],
   [
    "shot_jpeg85",
-   "66%",
+   "85%",
    "39%"
   ]
  ]

@@ -96,6 +96,10 @@ What follows was written before anything was scored again:
   finds.
 - Not replaceable: `own-banana` has four pictures in this shape, and there are no others.
 
+Checked afterwards: the complete changed program was run on 28 of the pictures whose scores
+were put together from the two searches, those that changed and those closest to a
+threshold. It decided the same in all 28.
+
 ## Commands
 
 ```bash
