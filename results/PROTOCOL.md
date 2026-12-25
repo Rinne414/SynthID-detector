@@ -157,6 +157,51 @@ pictures without a pattern, and is scored like those: 25 original files and 15 e
 The one find counts as a false find, although it names the right company. The labels of the
 other sets stay as they were, also where many pictures were missed.
 
+## Fewer false finds
+
+Written on 2026-12-26, before any new score was looked at.
+
+Up to version 2.1 every decision had a false-find rate of 0.1 %, about 0.9 % per picture for
+all searches together. The test of 2.1 named a company for 2 of 450 photos and 4 of 400
+pictures of other AI models. The aim is now one false find in 1,000 pictures.
+
+- The patterns and the search stay. Only the thresholds change.
+- Rate per decision: 0.01 % for `google`, `google-2024` and `openai`, 0.002 % for the three
+  older OpenAI patterns, whose real pictures score far higher. Together about 0.09 %.
+- The threshold is the value a Gumbel distribution fitted to the design scores passes at that
+  rate, but never below the highest score of a camera photo in the design. The minimum
+  of 8.5 for `openai-2-early` stays.
+- Design pictures: those used before; every picture without a pattern from the test of
+  2.1, which is no test any more now that its false finds are known (`div2k`, `own-real`,
+  the first 25 of each AI set, `web-pages-b` and `jorge-dalle3`); and 2,000 camera photos
+  (`flickr-a`), first two searches only.
+- The rates were chosen after a look at what they cost in pictures looked at before
+  (`kaupane`, `saunak`, `viralio-nb3`) and in the test pictures of 2.1. At a tenth of the old
+  rate, originals and screenshots lose little and small crops lose most. A hundredth
+  would cost about twice as much.
+- New test of the false finds, on pictures never scored: 3,000 camera photos (`flickr-b`, no
+  photographer in common with `flickr-a`), 100 more of each of eight AI models and of
+  Midjourney (`more/*`) and 200 more web pages (`web-pages-c`). First two searches on all
+  originals, and on the first 1,000 photos, 30 pictures of each AI set and 60 web pages with one
+  edit each, taking turns.
+- The slow search takes a minute per picture on one processor thread. It runs on the first 300
+  photos, 10 of each AI set and 40 web pages, unedited, and is reported apart. Its share of
+  the false finds is therefore known less precisely.
+- The pictures with a pattern are those of the test of 2.1. Their scores do not change, only
+  what counts as found. Where the old threshold ended the search early and the new one does
+  not, the slow search is run now.
+- Whatever comes out is published. The thresholds are not moved again after this test.
+
+## A second detector for comparison
+
+[ai-watermark-addon](https://github.com/s-gehring/ai-watermark-addon) 0.8.0 (commit
+`0999cc4`) also looks for Google's and OpenAI's patterns. Its check is run with
+`tools/compare_other.py --addon` on all test pictures and edits, with its own patterns and
+threshold. In a browser it searches for crops only when its AI model finds the picture
+suspicious; here it always does, so it can find more than in normal use, not less. Its other
+checks (metadata, visible logos, the AI model) are not part of this comparison. It has no
+pattern for GPT Image 1 and 1.5 and does not claim to find them.
+
 ## Commands
 
 ```bash
@@ -164,6 +209,7 @@ python tools/calibrate.py DESIGN.csv... --write
 bash tools/run_test.sh 4 quick  # 4 CPU threads; "gpu" uses the graphics card
 bash tools/run_test.sh 4 wide   # the slow search, for pictures without a find so far
 bash tools/run_test.sh other PATH/src
+bash tools/run_test.sh addon PATH
 python tools/report.py _data/wm/test/{quick,wide}-*.csv --other _data/wm/test/other-*.csv \
   --design DESIGN.csv... --date YYYY-MM-DD
 ```

@@ -57,7 +57,7 @@ Not scored before the patterns, thresholds and [the protocol](PROTOCOL.md) were 
 | `yufan-gpt2` (GPT Image 2, other pictures than in the pattern) | yufan/image_style_transfer_GPTImage2 | `c469c293` | Apache-2.0 |
 | `weathon-gpt15` (GPT Image 1.5) | [weathon/aas_benchmark_gpt-gpt-image-1.5](https://huggingface.co/datasets/weathon/aas_benchmark_gpt-gpt-image-1.5) | `b5b2966e` | none stated; only measured |
 | `tungtom-gpt1` (GPT Image 1) | [Tungtom2004/Output_dataset_gptImage1](https://huggingface.co/datasets/Tungtom2004/Output_dataset_gptImage1) | `ef327a0e` | none stated; only measured |
-| `jorge-gpt1` (GPT Image 1) | [jorgemunozl/gptImagesRandomTopics](https://huggingface.co/datasets/jorgemunozl/gptImagesRandomTopics) | `aaa5cf83` | Apache-2.0 |
+| `jorge-dalle3` (DALL-E 3) | [jorgemunozl/gptImagesRandomTopics](https://huggingface.co/datasets/jorgemunozl/gptImagesRandomTopics) | `aaa5cf83` | Apache-2.0 |
 | `mega-gpt1` (GPT Image 1) | [a3xrfgb/gpt-image-mega-4k](https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k) | `693eb61d` | CC-BY-4.0 |
 | `saunak`, `saunak-b` (Nano Banana) | [SaunakSS/nano-banana-synthetic-images-1500](https://huggingface.co/datasets/SaunakSS/nano-banana-synthetic-images-1500) | `ad3a8487` | CC-BY-4.0 |
 | `exdysa` (Nano Banana Pro) | [exdysa/nano-banana-pro-generated-1k-clone](https://huggingface.co/datasets/exdysa/nano-banana-pro-generated-1k-clone) | `139b0c85` | MIT |

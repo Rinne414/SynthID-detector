@@ -34,6 +34,15 @@ def _bench(folder, truth):
     return ImageSet(f"bench/{folder}", "test", truth, f"{BENCH}/{folder}/*")
 
 
+def _others(folder, first=25):
+    """Pictures of another AI model: the first ones for the design, the rest for the test."""
+    where = f"{BENCH}/{folder}/*"
+    return (
+        ImageSet(f"bench/{folder}", "design", "none", where),
+        ImageSet(f"more/{folder}", "test", "none", where, start=first),
+    )
+
+
 SETS = [
     # design: thresholds are set on these and nothing else
     ImageSet("pexels", "design", "none", "pexels/**/*.parquet", max_side=2560),
@@ -44,6 +53,7 @@ SETS = [
     ImageSet("seedream-a", "design", "none", "corebench-part/Seedream-4.5/**/*"),
     ImageSet("gpt15-a", "design", "none", "corebench-part/GPT-Image-1.5/**/*"),
     ImageSet("web-pages-a", "design", "none", "webshots/**/*.parquet", half=0),
+    ImageSet("flickr-a", "design", "none", "flickr/design.parquet", max_side=2560),
     # test: not looked at before the thresholds were frozen
     _bench("nano-banana-2.0", "google"),
     _bench("nano-banana-pro", "google"),
@@ -62,19 +72,24 @@ SETS = [
     ),
     ImageSet("tungtom-gpt1", "test", "openai-1", "tungtom-gpt1/*.png"),
     ImageSet("mega-gpt1", "test", "openai-1", "mega-gpt1/*.png"),
-    _bench("FLUX.2-pro", "none"),
-    _bench("FLUX.2_max", "none"),
-    _bench("Seedream-4.5", "none"),
-    _bench("Seedream-5.0", "none"),
-    _bench("HunyuanImage-3.0", "none"),
-    _bench("GLM-Image", "none"),
-    _bench("kling_v2_1", "none"),
-    _bench("Qwen-Image-2.0-pro", "none"),
-    ImageSet("jorge-dalle3", "test", "none", "jorge-gpt1/*.png"),
-    ImageSet("midjourney-b", "test", "none", "mj-saq1b/*"),
-    ImageSet("div2k", "test", "none", "div2k/*.zip"),
-    ImageSet("own-real", "test", "none", "/_data/real/**/*"),
-    ImageSet("web-pages-b", "test", "none", "webshots/**/*.parquet", half=1),
+    ImageSet("flickr-b", "test", "none", "flickr/test.parquet", max_side=2560),
+    ImageSet("web-pages-c", "test", "none", "webshots/**/*.parquet", half=1, start=25),
+    # The first 25 of each of these were in the test of version 2.1 and are design
+    # pictures since then, like the sets below.
+    *_others("FLUX.2-pro"),
+    *_others("FLUX.2_max"),
+    *_others("Seedream-4.5"),
+    *_others("Seedream-5.0"),
+    *_others("HunyuanImage-3.0"),
+    *_others("GLM-Image"),
+    *_others("kling_v2_1"),
+    *_others("Qwen-Image-2.0-pro"),
+    ImageSet("midjourney-b", "design", "none", "mj-saq1b/*"),
+    ImageSet("more/midjourney", "test", "none", "mj-saq1b/*", start=25),
+    ImageSet("jorge-dalle3", "design", "none", "jorge-gpt1/*.png"),
+    ImageSet("div2k", "design", "none", "div2k/*.zip"),
+    ImageSet("own-real", "design", "none", "/_data/real/**/*"),
+    ImageSet("web-pages-b", "design", "none", "webshots/**/*.parquet", half=1),
     # the only public pictures of Nano Banana 3, so they could not be kept for the test
     ImageSet("viralio-nb3", "seen", "google", "viralio-nb3/*"),
     # in the first test; its result led to a change, so new pictures took their place
