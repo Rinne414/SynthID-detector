@@ -1,8 +1,8 @@
 # Google and OpenAI pattern check
 
-Image models from Google and OpenAI leave a fixed pattern in the pictures they make. It is
-too faint to see, but it is nearly the same in every picture, so it can be looked for.
-This tool does that.
+Many pictures from Google's and OpenAI's image models carry a fixed pattern. It is too faint
+to see, but nearly the same from picture to picture, so it can be looked for. This tool does
+that.
 
 **[Open the page](https://rinne414.github.io/SynthID-detector/)**, drop a picture, and it
 says "Google pattern found", "OpenAI pattern found" or "Not found". Everything is computed
@@ -11,8 +11,9 @@ in your browser and the picture stays on your device. The same check runs on the
 
 - **Found** means that the picture, or a picture inside it, came out of one of the models
   listed below. False finds happen; see the test.
-- **Not found does not mean that a picture is real.** Other AI models leave nothing to find
-  here, and compression or editing can erase the pattern.
+- **Not found does not mean that a picture is real.** Many OpenAI pictures are missed even as
+  original files, compression or editing can erase the pattern, and other AI models leave
+  nothing to find here.
 - The tool does not decode SynthID, Google's watermark. The pattern may be the watermark
   itself or another trace of how these models make pictures. For a reading of the real
   watermark, use the [official checks](#official-checks).
@@ -22,17 +23,19 @@ in your browser and the picture stays on your device. The same check runs on the
 Tested on 2026-12-25 with pictures that took no part in building the patterns or setting
 the needed strengths. How often the right company was named:
 
-| Picture | Google models (325 pictures) | OpenAI, collected on the web (40) | OpenAI, 1024 × 1024 (40) |
+| Picture | Google (325 pictures) | OpenAI, collected on the web | OpenAI, a set of 1024 × 1024 |
 |---|---|---|---|
-| As published | 97% | 34 | 0 |
-| Saved as JPEG 75 | 94% | 34 | 0 |
-| Saved as JPEG 50 | 85% | 31 | 0 |
-| Resized to 50-100 %, JPEG 80-90 | 93% | 34 | 1 |
-| Cropped, JPEG 75 | 78% | 28 | 0 |
-| Screenshot, JPEG 85 | 85% | 31 | 0 |
+| Original file | 97% | 34 of 40 | 0 of 40 |
+| Saved as JPEG 75 | 94% | 34 of 40 | 0 of 40 |
+| Saved as JPEG 50 | 85% | 31 of 40 | 0 of 40 |
+| Resized to 50-100 %, JPEG 80-90 | 93% | 34 of 40 | 1 of 40 |
+| Cropped, JPEG 75 | 78% | 28 of 40 | 0 of 40 |
+| Screenshot, JPEG 85 | 85% | 31 of 40 | 0 of 40 |
 
-How often a pattern was "found" in pictures that have none. More than half of these pictures
-were checked twice, as published and after one of the edits above:
+The page shows the two OpenAI sets together: 42 % for original files.
+
+How often a pattern was "found" in pictures that have none. Many of these pictures were
+checked twice, as the original file and after one of the edits above:
 
 | Pictures | False finds | 95 % interval |
 |---|---|---|
@@ -49,13 +52,17 @@ unmodified, on the same files (a part of the test, because of its running time):
 
 | Pictures | This version | ArthurWarlop v0.3 |
 |---|---|---|
-| Google, as published | 88 of 93 | 72 of 93 |
+| Google, original file | 88 of 93 | 72 of 93 |
 | Google, JPEG 75 | 84 of 93 | 49 of 93 |
 | Google, resized, JPEG 80-90 | 83 of 93 | 7 of 93 |
 | Google, screenshot, JPEG 85 | 76 of 93 | 0 of 93 |
-| OpenAI, as published | 8 of 20 | 0 of 20 |
+| OpenAI, original file | 8 of 20 | 0 of 20 |
 | False finds, photos and web pages | 0 of 30 | 0 of 30 |
 | False finds, other AI models | 1 of 110 | 2 of 110 |
+
+Other pictures give other numbers: that project's own test, on other Nano Banana files,
+reports 97 % for originals and 18 % for JPEG 75 (version 0.2). Some of the sets used here were
+in its earlier tests.
 
 A first run of the test showed that the search left out a common Google format,
 1408 × 768. It was added, and the two picture sets that had shown it were replaced by new
@@ -67,16 +74,17 @@ pictures from the same sources. The rules, written down before each run, are in
 
 | Company | Models with the pattern | Evidence |
 |---|---|---|
-| Google | Nano Banana, Nano Banana 2, Nano Banana Pro | In the test, as published: 39 of 40, 42 of 43 and 119 of 120. Ten more of an unknown Nano Banana version: 9 |
-| Google | Imagen 4, Imagen 4 Ultra | In the test, as published: 40 of 40 each |
-| Google | Nano Banana 2 Lite | In the test, as published: 25 of 32 |
+| Google | Nano Banana, Nano Banana 2, Nano Banana Pro | In the test, original files: 39 of 40, 42 of 43 and 119 of 120. Ten more of an unknown Nano Banana version: 9 |
+| Google | Imagen 4, Imagen 4 Ultra | In the test, original files: 40 of 40 each |
+| Google | Nano Banana 2 Lite | In the test, original files: 25 of 32 |
 | Google | Nano Banana 3 | Not in the test. 73 of 80 web pictures seen during development |
-| Google | Gemini 2.0 Flash (a pattern of its own) | Not in the test. Development pictures: 99 of 100 as published, 59 as JPEG 75. Not looked for in screenshots and resized crops |
-| OpenAI | GPT Image 2 | In the test, as published: 34 of 40 from the web, 0 of 40 from a set of 1024 × 1024 pictures, which have a different pattern |
+| Google | Gemini 2.0 Flash (a pattern of its own) | Not in the test. Development pictures: 99 of 100 original files, 59 as JPEG 75. Not looked for in screenshots and resized crops |
+| OpenAI | GPT Image 2 | In the test, original files: 34 of 40 from the web, 0 of 40 from a set of 1024 × 1024 pictures, which have a different pattern |
 | OpenAI | GPT Image 2.5 | Not in the test. Development pictures, all 1254 × 1254: 20 of 20 |
 
-Model names and dates were checked on 2026-12-24 in
-[Google's list](https://ai.google.dev/gemini-api/docs/deprecations). Google also sells
+Numbers marked as development are in [results/DEVELOPMENT.md](results/DEVELOPMENT.md). Model
+names and dates were checked on 2026-12-24 in [Google's
+list](https://ai.google.dev/gemini-api/docs/deprecations). Google also sells
 `gemini-nano-banana-2.1` (since 2026-10-06), for which no public picture set was found, so
 it is not tested. `gemini-2.5-flash-image` will be shut down on 2027-03-15.
 
@@ -115,9 +123,9 @@ python detect.py build --source mymodel=folder/
 
 The pictures must be complete, neither cropped nor captured from a screen. In a try with 40
 other Nano Banana Pro pictures, a pattern made from 15 recognised all of them as PNG and 35
-as JPEG 75; one made from 50 recognised all of them both ways. `check` then uses the new
-pattern from `patterns/`. `gen_reference.py` makes pictures
-through the Gemini API (needs a paid key).
+as JPEG 75; one made from 50 recognised all of them both ways
+([details](results/DEVELOPMENT.md)). `check` then uses the new pattern from `patterns/`.
+`gen_reference.py` makes pictures through the Gemini API (needs a paid key).
 
 ## How it works
 
@@ -190,7 +198,7 @@ only. See [ai_detector/README.md](ai_detector/README.md).
 - `docs/`: the page (GitHub Pages), the patterns and the needed strengths
 - `wasm/`: source of `docs/kernel.wasm` and how to build it
 - `tools/`: building patterns, setting the needed strengths, the test, the comparison
-- `results/`: protocol, datasets, all test results
+- `results/`: protocol, datasets, all test results, development measurements
 - `tests/`: automated tests, `python -m pytest`
 - `gen_reference.py`: makes reference pictures through the Gemini API
 

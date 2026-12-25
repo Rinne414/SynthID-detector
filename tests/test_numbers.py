@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text("utf-8")
 RESULTS = json.loads((ROOT / "docs" / "results.json").read_text("utf-8"))
 ROWS = {
-    "original": "As published",
+    "original": "Original file",
     "jpeg75": "Saved as JPEG 75",
     "jpeg50": "Saved as JPEG 50",
     "share": "Resized to 50-100 %, JPEG 80-90",
@@ -39,6 +39,8 @@ def test_readme_states_the_false_finds_and_date_of_the_test():
 
 def test_readme_states_the_openai_results_of_the_test():
     page = RESULTS["page"]
-    assert cells("As published")[2:] == [page["webFound"], page["squareFound"]]
-    assert f"OpenAI, collected on the web ({page['webAll']})" in README
-    assert f"OpenAI, 1024 × 1024 ({page['squareAll']})" in README
+    web = f"{page['webFound']} of {page['webAll']}"
+    square = f"{page['squareFound']} of {page['squareAll']}"
+    assert cells("Original file")[2:] == [web, square]
+    together = RESULTS["table"][0][2].replace("%", " %")
+    assert f"together: {together} for original files" in README

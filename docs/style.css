@@ -26,6 +26,7 @@ body {
 }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 p, li { text-wrap: pretty; }
+:lang(zh) p:not(.file), h2 { text-wrap: balance; } /* "pretty" leaves single words in Chinese */
 h1 { font-size: 32px; line-height: 1.25; font-weight: 650; text-wrap: balance; }
 h2 { font-size: 20px; line-height: 1.4; font-weight: 650; }
 a { color: var(--paper); text-underline-offset: 3px; }
@@ -65,7 +66,7 @@ button:active { transform: translateY(1px); }
   border-radius: 16px;
 }
 .drop strong { font-size: 22px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
-.drop span { color: var(--soft); }
+.drop span { color: var(--soft); text-wrap: balance; }
 .drop.over { border-color: var(--paper); background: var(--raised); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
@@ -132,7 +133,7 @@ footer p + p { margin-top: 6px; }
 
 @media (max-width: 760px) {
   body { padding: 24px 16px; }
-  h1 { font-size: 26px; }
+  h1 { font-size: 25px; }
   .drop { min-height: 150px; }
   .actions > button { flex: 1; }
   .row { grid-template-columns: 72px 1fr 72px; gap: 12px; min-height: 96px; }
@@ -141,6 +142,7 @@ footer p + p { margin-top: 6px; }
   .explain { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 480px) {
+  h1 { font-size: 22px; }
   .row { grid-template-columns: 64px 1fr; align-items: start; }
   .thumb, .match { width: 64px; height: 64px; }
   .match { grid-column: 1; }
