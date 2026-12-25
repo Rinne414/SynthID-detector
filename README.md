@@ -122,7 +122,7 @@ python detect.py build --source mymodel=folder/
 
 `pattern_detector/` is the Python version, `docs/` the page. The tests check that both get
 the same strengths. For crops and screenshots the page stops at the first match, so its
-strength can be lower.
+strength can be lower. The page's backgrounds are the patterns themselves, enlarged.
 
 ## Where this comes from
 

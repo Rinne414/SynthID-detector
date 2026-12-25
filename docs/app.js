@@ -1,4 +1,4 @@
-// The page itself: input, list of results, language.
+// The page itself: input, the picture on the stage, the strip of all pictures, language.
 
 import { Checker, browserCanRunIt } from './checker.js';
 import { LANGUAGES, STRINGS } from './strings.js';
@@ -8,6 +8,7 @@ const checker = new Checker();
 const rows = new Set();
 let language = pickLanguage();
 let numbers = {};
+let current = null; // the picture on the stage
 let stopper = new AbortController();
 
 // -- language ---------------------------------------------------------------
@@ -28,12 +29,18 @@ function text(key, values = numbers) {
 
 function translate() {
   document.documentElement.lang = language;
-  document.title = text('title');
+  document.title = text('name');
   const isTouch = matchMedia('(pointer: coarse)').matches;
   for (const element of document.querySelectorAll('[data-text]')) {
     const { text: key, touch } = element.dataset;
     element.textContent = text((isTouch && touch) || key);
   }
+  for (const element of document.querySelectorAll('[data-label]')) {
+    element.title = text(element.dataset.label);
+    element.setAttribute('aria-label', element.title);
+  }
+  $('wrongPhotos').textContent = text('ratio', { n: numbers.realWrong, all: numbers.realAll });
+  $('wrongOther').textContent = text('ratio', { n: numbers.otherWrong, all: numbers.otherAll });
   for (const row of rows) draw(row);
 }
 
@@ -52,103 +59,140 @@ async function showNumbers() {
   if (!response.ok) return;
   const results = await response.json();
   numbers = results.page;
-  for (const [key, google, openai] of results.table) {
-    const row = $('rates').insertRow();
-    const head = document.createElement('th');
-    head.scope = 'row';
-    head.dataset.text = `row.${key}`;
-    row.append(head);
-    row.insertCell().textContent = google;
-    row.insertCell().textContent = openai;
-  }
-  $('numbers').hidden = false;
+  for (const [key, google, openai] of results.table) addRate(`row.${key}`, google, openai);
+  $('accuracyOpen').hidden = false;
   translate();
 }
 
-// -- rows -------------------------------------------------------------------
+function addRate(key, ...values) {
+  const row = $('rates').insertRow();
+  const head = document.createElement('th');
+  head.scope = 'row';
+  head.dataset.text = key;
+  row.append(head);
+  for (const value of values) row.insertCell().textContent = value;
+}
+
+$('accuracyOpen').addEventListener('click', () => $('accuracy').showModal());
+$('accuracy').addEventListener('click', (event) => {
+  if (event.target === $('accuracy') || event.target.closest('.close')) $('accuracy').close();
+});
+
+// -- pictures ---------------------------------------------------------------
 
 function addRow(file) {
   const element = $('row').content.firstElementChild.cloneNode(true);
-  const row = { file, element, state: { stage: 'waiting' } };
-  const thumb = element.querySelector('.thumb');
-  thumb.onerror = () => thumb.classList.add('broken');
-  row.url = URL.createObjectURL(file);
-  thumb.src = row.url;
+  const row = { file, element, url: URL.createObjectURL(file), state: { stage: 'waiting' } };
   rows.add(row);
   $('results').prepend(element);
-  $('resultsBox').hidden = false;
-  draw(row);
+  element.addEventListener('click', () => show(row));
   return row;
+}
+
+/** Puts a picture on the stage. */
+function show(row) {
+  current = row;
+  for (const { element } of rows) element.removeAttribute('aria-current');
+  row?.element.setAttribute('aria-current', 'true');
+  document.body.classList.toggle('empty', !rows.size);
+  document.body.classList.toggle('many', rows.size > 1);
+  if (!row) {
+    document.body.dataset.state = 'idle';
+    return;
+  }
+  draw(row);
+  const strip = $('results').getBoundingClientRect();
+  const own = row.element.getBoundingClientRect();
+  $('results').scrollLeft += own.left + own.width / 2 - strip.left - strip.width / 2;
 }
 
 function describe(state) {
   if (state.stage === 'wide') {
     const percent = Math.floor(state.progress * 100);
-    return { kind: 'busy', verdict: text('wide', { percent }), progress: state.progress };
+    return { kind: 'busy', verdict: text('wide', { percent }), short: `${percent}%`, progress: state.progress };
   }
   if (state.stage) return { kind: 'busy', verdict: text(state.stage) };
   if (state.unreadable) {
-    return { kind: 'failed', verdict: text('failed'), detail: [text('failedNote')] };
+    return { kind: 'failed', verdict: text('failed'), short: text('failed.short') };
   }
-  if (state.broken) return { kind: 'failed', verdict: text('failed'), detail: [text('brokenNote')] };
-  if (state.tooSmall) return { kind: 'failed', verdict: text('small'), detail: [text('smallNote')] };
+  if (state.broken) {
+    return {
+      kind: 'failed',
+      verdict: text('broken'),
+      short: text('broken.short'),
+      main: text('brokenNote'),
+    };
+  }
+  if (state.tooSmall) return { kind: 'failed', verdict: text('small'), main: text('smallNote') };
   if (state.name) {
     return {
       kind: 'found',
       verdict: text(`found.${state.name}`),
-      detail: [text(`models.${state.name}`), text(`how.${state.how}`)],
+      short: state.name === 'openai' ? 'OpenAI' : 'Google',
+      main: text(`models.${state.name}`),
+      more: state.how === 'whole' ? '' : text(`how.${state.how}`),
     };
   }
-  const detail = [text('missedNote')];
-  if (state.skipped) detail.push(text('skipped'));
-  if (state.stopped) detail.push(text('stopped'));
-  return { kind: 'missed', verdict: text('missed'), detail };
+  const more = [];
+  if (state.width === 1024 && state.height === 1024) more.push(text('square'));
+  if (state.skipped) more.push(text('skipped'));
+  if (state.stopped) more.push(text('stopped'));
+  return {
+    kind: 'missed',
+    verdict: text('missed'),
+    short: text('missed.short'),
+    main: text('missedNote'),
+    more: more.join('\n'),
+  };
 }
 
-function draw({ element, file, state }) {
-  const { kind, verdict, detail = [], progress } = describe(state);
-  element.className = `row ${kind}`;
-  element.querySelector('.verdict').textContent = verdict;
-  const line = element.querySelector('.detail');
-  line.textContent = detail.join(language === 'en' ? ' ' : '');
-  if (progress !== undefined) {
-    const bar = document.createElement('progress');
-    bar.value = progress;
-    line.replaceChildren(bar);
+function draw(row) {
+  paint(row.element, row);
+  if (row !== current) return;
+  document.body.dataset.state = row.element.dataset.state;
+  document.body.dataset.pattern = row.element.dataset.pattern;
+  paint($('view'), row);
+}
+
+/** Fills the stage or a thumbnail; a thumbnail has fewer lines. */
+function paint(element, { file, url, state }) {
+  const { kind, verdict, short = verdict, main = '', more = '', progress } = describe(state);
+  element.dataset.state = kind;
+  element.dataset.pattern = (kind === 'found' && state.name) || '';
+  const picture = element.querySelector('.picture');
+  if (picture.src !== url) {
+    picture.classList.remove('broken');
+    picture.onerror = () => picture.classList.add('broken');
+    picture.src = url;
   }
-  const facts = [file.name];
-  if (state.width) facts.push(`${state.width} × ${state.height}`);
-  facts.push(file.size < 1e6 ? `${Math.ceil(file.size / 1e3)} KB` : `${(file.size / 1e6).toFixed(1)} MB`);
-  element.querySelector('.file').textContent = facts.join('   ');
-  drawMatch(element.querySelector('.match'), state);
+  const facts = state.width ? `${state.width} × ${state.height}` : '';
+  write(element, { verdict, short, main, more, file: file.name, facts });
+  element.querySelector('.verdict').title = state.z === undefined
+    ? ''
+    : text('strength', { z: state.z.toFixed(1), limit: state.limit.toFixed(1) });
+  const bar = element.querySelector('progress');
+  if (bar) {
+    bar.hidden = kind !== 'busy';
+    if (progress === undefined) bar.removeAttribute('value');
+    else bar.value = progress;
+  }
 }
 
-/** The comparison around the best position; one pixel per offset, brighter is a better match. */
-function drawMatch(canvas, { patch, z, limit }) {
-  canvas.classList.toggle('empty', !patch);
-  if (!patch) return;
-  const label = text('matchPicture');
-  canvas.title = z === undefined
-    ? label
-    : `${label}\n${text('strength', { z: z.toFixed(1), limit: limit.toFixed(1) })}`;
-  canvas.setAttribute('aria-label', canvas.title);
-  const context = canvas.getContext('2d');
-  const image = context.createImageData(canvas.width, canvas.height);
-  const from = [21, 27, 24], to = [223, 230, 200];
-  patch.forEach((value, i) => {
-    const t = Math.min(1, Math.max(0, value / 9)) ** 1.3;
-    for (let c = 0; c < 3; c++) image.data[i * 4 + c] = from[c] + (to[c] - from[c]) * t;
-    image.data[i * 4 + 3] = 255;
-  });
-  context.putImageData(image, 0, 0);
+function write(element, lines) {
+  for (const [name, value] of Object.entries(lines)) {
+    const line = element.querySelector(`.${name}`);
+    if (!line) continue;
+    line.hidden = !value;
+    if (line.textContent !== value) line.textContent = value;
+  }
 }
 
 function showStop() {
   $('stop').hidden = ![...rows].some((r) => ['queued', 'wide'].includes(r.state.stage));
 }
 
-async function check(file) {
-  const row = addRow(file);
+async function check(row) {
+  const { file } = row;
   const { signal } = stopper;
   const update = (state) => {
     if (!rows.has(row)) return;
@@ -175,7 +219,10 @@ function add(files) {
   }
   if (!pictures.length) notify('noPictures');
   // the newest row goes on top, so start from the end to keep the order of the files
-  for (const file of pictures.reverse()) check(file);
+  const added = pictures.reverse().map(addRow);
+  if (added.length) show(added[added.length - 1]);
+  for (const row of added) draw(row);
+  for (const row of added.reverse()) check(row);
 }
 
 function notify(key) {
@@ -195,13 +242,14 @@ $('clear').addEventListener('click', () => {
   for (const row of rows) URL.revokeObjectURL(row.url);
   rows.clear();
   $('results').replaceChildren();
-  $('resultsBox').hidden = true;
+  show(null);
 });
 
 // -- input ------------------------------------------------------------------
 
-const drop = $('drop');
-drop.addEventListener('click', () => $('files').click());
+for (const button of document.querySelectorAll('.choose')) {
+  button.addEventListener('click', () => $('files').click());
+}
 $('folder').addEventListener('click', () => $('folderFiles').click());
 for (const input of [$('files'), $('folderFiles')]) {
   input.addEventListener('change', () => {
@@ -213,14 +261,14 @@ for (const input of [$('files'), $('folderFiles')]) {
 // the whole page accepts drops, so a picture dropped beside the box does not replace the page
 document.addEventListener('dragover', (event) => {
   event.preventDefault();
-  drop.classList.add('over');
+  document.body.classList.add('over');
 });
 document.addEventListener('dragleave', (event) => {
-  if (!event.relatedTarget) drop.classList.remove('over');
+  if (!event.relatedTarget) document.body.classList.remove('over');
 });
 document.addEventListener('drop', async (event) => {
   event.preventDefault();
-  drop.classList.remove('over');
+  document.body.classList.remove('over');
   const plain = [...event.dataTransfer.files]; // gone after the first await
   const entries = [...event.dataTransfer.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
   try {
@@ -266,6 +314,15 @@ document.addEventListener('paste', (event) => {
   if (files.length) add(files);
 });
 
+document.addEventListener('keydown', (event) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!step || !current || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest('select, dialog')) return;
+  const next = step < 0 ? current.element.previousElementSibling : current.element.nextElementSibling;
+  const row = [...rows].find((r) => r.element === next);
+  if (row) show(row);
+});
+
 // -- start ------------------------------------------------------------------
 
 /** Some privacy settings return altered pixels; the patterns are too faint for that. */
@@ -281,6 +338,7 @@ function canvasIsExact() {
 }
 
 translate();
+show(null);
 showNumbers();
 if (!browserCanRunIt()) notify('tooOld');
 else if (!canvasIsExact()) notify('canvasNoise');

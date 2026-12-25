@@ -2,89 +2,93 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Looks for the fixed pattern that Google and OpenAI image models leave in their pictures. Runs in your browser; pictures are not uploaded.">
-<meta name="theme-color" content="#151b18">
-<title>Google and OpenAI pattern check</title>
+<meta name="description" content="Finds the invisible patterns that Google’s and OpenAI’s image models leave in pictures. Runs in your browser, nothing is uploaded.">
+<title>Google / OpenAI picture check</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
-  <h1 data-text="title">Google and OpenAI pattern check</h1>
-  <label class="language"><span class="hidden" data-text="language">Language</span><select id="language"></select></label>
-</header>
+<body class="empty" data-state="idle">
+<div class="cloths" aria-hidden="true">
+  <div class="cloth google"><i></i></div>
+  <div class="cloth openai"><i></i></div>
+</div>
 
 <main>
-  <p class="lead" data-text="lead"></p>
+  <section class="names">
+    <p class="google"><b>Google</b> <span data-text="covers.google"></span></p>
+    <p class="openai"><b>OpenAI</b> <span data-text="covers.openai"></span></p>
+  </section>
 
-  <section class="input">
-    <button type="button" id="drop" class="drop">
-      <strong data-text="drop" data-touch="dropTouch"></strong>
-      <span data-text="formats"></span>
-    </button>
-    <div class="actions">
-      <button type="button" id="paste" data-text="paste" data-touch="pasteTouch"></button>
-      <button type="button" id="folder" data-text="folder"></button>
+  <section class="card">
+    <h1 data-text="title"></h1>
+    <button type="button" class="drop choose"><strong data-text="drop" data-touch="dropTouch"></strong><span data-text="local"></span></button>
+
+    <div id="view" class="view">
+      <img class="picture" alt="">
+      <div class="answer" role="status">
+        <p class="verdict"></p>
+        <p class="main"></p>
+        <p class="more"></p>
+        <progress></progress>
+        <p class="file"></p>
+        <p class="facts"></p>
+      </div>
+    </div>
+
+    <div class="tools">
+      <div class="buttons">
+        <button type="button" class="choose again" data-text="choose"></button>
+        <button type="button" id="folder" data-text="folder"></button>
+        <button type="button" id="paste" data-text="paste" title="Ctrl+V"></button>
+        <button type="button" id="stop" data-text="stop" hidden></button>
+        <button type="button" id="clear" data-text="clear"></button>
+      </div>
       <label class="check"><input type="checkbox" id="deep" checked><span data-text="deep"></span></label>
     </div>
-    <p class="local" data-text="local"></p>
-    <p class="notice" id="notice" role="status" hidden></p>
-    <input type="file" id="files" accept="image/*" multiple hidden>
-    <input type="file" id="folderFiles" webkitdirectory multiple hidden>
+    <p class="notice" id="notice" role="alert" hidden></p>
   </section>
 
-  <section class="results" id="resultsBox" hidden>
-    <div class="bar">
-      <button type="button" id="stop" data-text="stop" hidden></button>
-      <button type="button" id="clear" data-text="clear"></button>
-    </div>
-    <ol id="results" aria-live="polite"></ol>
-    <p class="small" data-text="square"></p>
-  </section>
-
-  <section class="explain">
-    <div>
-      <h2 data-text="meaning"></h2>
-      <p data-text="meaningFound"></p>
-      <p data-text="meaningMissed"></p>
-      <h2 data-text="official"></h2>
-      <p data-text="officialNote"></p>
-      <ul>
-        <li><a href="https://gemini.google.com/" target="_blank" rel="noopener" data-text="officialGoogle"></a></li>
-        <li><a href="https://openai.com/verify" target="_blank" rel="noopener" data-text="officialOpenai"></a></li>
-      </ul>
-    </div>
-    <div id="numbers" hidden>
-      <h2 data-text="tableTitle"></h2>
-      <table>
-        <thead><tr><td></td><th scope="col" data-text="col.google"></th><th scope="col" data-text="col.openai"></th></tr></thead>
-        <tbody id="rates"></tbody>
-      </table>
-      <p class="small" data-text="tableNote"></p>
-      <p class="small" data-text="openaiNote"></p>
-    </div>
-  </section>
+  <div id="results" class="strip"></div>
 </main>
 
-<footer>
-  <p data-text="about"></p>
-  <p><a href="https://github.com/Rinne414/SynthID-detector" data-text="source"></a> <span id="version"></span></p>
-</footer>
-
 <template id="row">
-  <li class="row">
-    <img class="thumb" alt="" loading="lazy" decoding="async">
-    <div class="text">
-      <p class="verdict"></p>
-      <p class="detail"></p>
-      <p class="file"></p>
-    </div>
-    <canvas class="match" width="33" height="33" role="img"></canvas>
-  </li>
+  <button type="button" class="shot"><img class="picture" alt="" decoding="async"><span class="verdict"></span><span class="short" aria-hidden="true"></span></button>
 </template>
+<footer>
+  <p class="official"><span data-text="official"></span>
+    <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+    <a href="https://openai.com/verify" target="_blank" rel="noopener">OpenAI Verify</a></p>
+  <button type="button" id="accuracyOpen" class="link" data-text="accuracy" hidden></button>
+  <a href="https://github.com/Rinne414/SynthID-detector">GitHub</a>
+  <span id="version"></span>
+  <select id="language" data-label="language"></select>
+</footer>
+<dialog id="accuracy" aria-labelledby="accuracyTitle">
+  <div class="sheet">
+    <header>
+      <h2 id="accuracyTitle" data-text="accuracy"></h2>
+      <button type="button" class="close" data-text="close"></button>
+    </header>
+    <table>
+      <thead><tr><th scope="col" data-text="found"></th><th scope="col">Google</th><th scope="col">OpenAI</th></tr></thead>
+      <tbody id="rates"></tbody>
+    </table>
+    <p data-text="openaiNote"></p>
+    <p data-text="tableNote"></p>
+    <table>
+      <thead><tr><th scope="col" colspan="2" data-text="wrong"></th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-text="wrong.photos"></th><td id="wrongPhotos"></td></tr>
+        <tr><th scope="row" data-text="wrong.other"></th><td id="wrongOther"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</dialog>
 
+<input type="file" id="files" accept="image/*" multiple hidden>
+<input type="file" id="folderFiles" webkitdirectory multiple hidden>
 <script type="module" src="app.js"></script>
 </body>
 </html>
