@@ -268,7 +268,7 @@ def main():
             "## Looked at before, so not a test",
             "`viralio-nb3`: during development. `yufan-gpt2`: other pictures of the same "
             "dataset are in the pattern. The other two: in the first test, which led to a "
-            "change (see the protocol); their scores are from before the change.",
+            "change of the slow search (see the protocol).",
             by_group(seen, str, tuple(sorted({k[0] for k in seen}))),
         ]
     parts += [

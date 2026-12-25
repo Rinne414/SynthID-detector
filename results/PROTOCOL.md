@@ -192,6 +192,11 @@ pictures of other AI models. The aim is now one false find in 1,000 pictures.
   not, the slow search is run now.
 - Whatever comes out is published. The thresholds are not moved again after this test.
 
+Added after the test, which gave no false find: the thresholds of 2.1 would have named a company
+for 7 of the 3,997 checks of photos, 3 of 1,170 of other AI pictures, 1 of 260 of web pages and
+none of the 430 slow searches. `kaupane` and `saunak`, no test sets any more, got their first slow
+search since it tries 1408 × 768; no other decision differs from an earlier run.
+
 ## A second detector for comparison
 
 [ai-watermark-addon](https://github.com/s-gehring/ai-watermark-addon) 0.8.0 (commit
@@ -211,5 +216,5 @@ bash tools/run_test.sh 4 wide   # the slow search, for pictures without a find s
 bash tools/run_test.sh other PATH/src
 bash tools/run_test.sh addon PATH
 python tools/report.py _data/wm/test/{quick,wide}-*.csv --other _data/wm/test/other-*.csv \
-  --design DESIGN.csv... --date YYYY-MM-DD
+  --addon _data/wm/test/addon-*.csv --design DESIGN.csv... --date YYYY-MM-DD
 ```

@@ -32,6 +32,8 @@ def test_readme_states_the_false_finds_and_date_of_the_test():
     page = RESULTS["page"]
     photos = f"{page['realWrong']} of {page['realAll']} checks"
     other = f"{page['otherWrong']} of {page['otherAll']} checks"
+    slow = f"{page['slowWrong']} of {page['slowAll']} checks"
     assert re.search(rf"\| Real photos \| {photos} ", README)
     assert re.search(rf"\| Other AI models[^|]*\| {other} ", README)
+    assert re.search(rf"\| Slow search[^|]*\| {slow} ", README)
     assert f"Tested on {page['date']}" in README

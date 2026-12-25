@@ -41,6 +41,7 @@ function translate() {
   }
   $('wrongPhotos').textContent = text('ratio', { n: numbers.realWrong, all: numbers.realAll });
   $('wrongOther').textContent = text('ratio', { n: numbers.otherWrong, all: numbers.otherAll });
+  $('wrongSlow').textContent = text('ratio', { n: numbers.slowWrong, all: numbers.slowAll });
   for (const row of rows) draw(row);
 }
 

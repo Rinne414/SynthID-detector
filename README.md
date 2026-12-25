@@ -17,40 +17,59 @@ Tested on 2026-12-26 with pictures that were not used to build it. Pattern found
 | Picture | Google (325 pictures) | GPT Image 2 (40, from the web) | GPT Image 1 and 1.5 (120) |
 |---|---|---|---|
 | Original file | 97% | 85% | 89% |
-| Saved as JPEG 75 | 94% | 85% | 89% |
-| Saved as JPEG 50 | 85% | 80% | 89% |
-| Resized to 50-100 %, JPEG 80-90 | 93% | 85% | 89% |
-| Cropped, JPEG 75 | 78% | 70% | 87% |
-| Screenshot, JPEG 85 | 85% | 78% | 0% |
+| Saved as JPEG 75 | 91% | 85% | 89% |
+| Saved as JPEG 50 | 79% | 80% | 89% |
+| Resized to 50-100 %, JPEG 80-90 | 91% | 80% | 89% |
+| Cropped, JPEG 75 | 69% | 60% | 85% |
+| Screenshot, JPEG 85 | 83% | 78% | 0% |
 
 Found by mistake:
 
 | Pictures | False finds | 95 % interval |
 |---|---|---|
-| Real photos | 2 of 450 checks (0.4 %) | 0.1-1.6 % |
-| Other AI models: FLUX.2, Seedream, Midjourney, Qwen and others | 4 of 400 checks (1.0 %) | 0.4-2.5 % |
-| Screenshots of web pages | 0 of 50 checks | 0.0-7.1 % |
+| Real photos | 0 of 3,997 checks | 0.0-0.1 % |
+| Other AI models: FLUX.2, Seedream, Midjourney, Qwen and others | 0 of 1,170 checks | 0.0-0.3 % |
+| Screenshots of web pages | 0 of 260 checks | 0.0-1.5 % |
+| Slow search for crops and screenshots, on a part of all these | 0 of 430 checks | 0.0-0.9 % |
 
-The wrong company was named in 6 of 2,910 checks.
+The needed strengths were raised after the test of version 2.1, which had 6 false finds in 850
+checks of photos and other AI pictures. What that costs was looked at on the Google and OpenAI pictures
+above, so only the pictures of the second table are new.
 
-The same files with version 0.3 of
-[ArthurWarlop's detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector):
+The wrong company was named in 5 of 2,910 checks. All five are one picture. The add-on below
+names Google for its original file too, so its label is probably wrong.
 
-| Pictures | This version | ArthurWarlop v0.3 |
-|---|---|---|
-| Google, original file | 88 of 93 | 72 of 93 |
-| Google, JPEG 75 | 84 of 93 | 49 of 93 |
-| Google, resized, JPEG 80-90 | 83 of 93 | 7 of 93 |
-| Google, screenshot, JPEG 85 | 76 of 93 | 0 of 93 |
-| GPT Image 2, original file | 8 of 10 | 0 of 10 |
-| False finds, photos and web pages | 0 of 30 | 0 of 30 |
-| False finds, other AI models | 1 of 90 | 2 of 90 |
+The same files with two other detectors,
+[ai-watermark-addon](https://github.com/s-gehring/ai-watermark-addon) 0.8.0 and
+[ArthurWarlop's](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector) 0.3:
 
-ArthurWarlop's does find Google's pattern in screenshots saved as PNG: 4 of 4 in a quick
-try. The same four saved as JPEG 85 were missed.
+| Pictures | This version | ai-watermark-addon | ArthurWarlop * |
+|---|---|---|---|
+| Google, original file | 97% | 90% | 77% |
+| Google, JPEG 75 | 91% | 75% | 53% |
+| Google, JPEG 50 | 79% | 32% | not run |
+| Google, resized, JPEG 80-90 | 91% | 57% | 8% |
+| Google, cropped, JPEG 75 | 69% | 3% | not run |
+| Google, screenshot, JPEG 85 | 83% | 0% | 0% |
+| GPT Image 2, original file | 85% | 85% | 0% |
+| GPT Image 2, JPEG 75 | 85% | 85% | 0% |
+| GPT Image 2, JPEG 50 | 80% | 80% | not run |
+| GPT Image 2, resized, JPEG 80-90 | 80% | 78% | 0% |
+| GPT Image 2, cropped, JPEG 75 | 60% | 0% | not run |
+| GPT Image 2, screenshot, JPEG 85 | 78% | 0% | 0% |
+| GPT Image 1 and 1.5, original file | 89% | 0%, not made for it | not run |
+| False finds | 0 of 5,427 ** | 0 of 5,427 | 0 of 110 |
 
-That project's own test, on other files, reports 97 % for originals and 18 % for JPEG 75
-(version 0.2).
+\* Slower, so tried on fewer files: 93 from Google and 10 of GPT Image 2. On the same 93 this
+version finds 95 %, 89 % (JPEG 75), 86 % (resized) and 81 % (screenshot).
+
+\** The slow search ran on 430 of them, the add-on's search for crops on all.
+
+A screenshot here shows the picture resized inside a window, not the picture alone. The add-on
+also reads metadata and visible logos, which were not compared. The 6 GPT Image 2
+originals missed here are missed by it too: one is the picture named above, the others may
+carry no pattern. ArthurWarlop's does find Google's pattern in screenshots saved as PNG: 4 of
+4 in a quick try.
 
 [Rules of the test](results/PROTOCOL.md), including what changed after its first run ·
 [all results](results/RESULTS.md)
@@ -66,7 +85,7 @@ That project's own test, on other files, reports 97 % for originals and 18 % for
 | GPT Image 2 | 34 of 40 from the web |
 | GPT-4o and GPT Image 1 | 68 of 80, but not in screenshots |
 | GPT Image 1.5 | 39 of 40, but not in screenshots, and only 1024 × 1024 |
-| Nano Banana 3 * | 73 of 80 |
+| Nano Banana 3 * | 67 of 80 |
 | Gemini 2.0 Flash * | 99 of 100, but not in screenshots or resized crops |
 | GPT Image 2.5 * | 20 of 20, all 1254 × 1254 |
 | GPT Image 2, early pictures, May 2026 or before * | 93 of 105, but not in screenshots, and only 1024 × 1024 |
@@ -97,7 +116,7 @@ python detect.py check --quick folder/     # skip screenshots and resized crops
 ```
 
 ```
-picture.jpg: FOUND Google pattern, whole picture (strength 16.5, needed 5.0)
+picture.jpg: FOUND Google pattern, whole picture (strength 16.5, needed 5.8)
 photo.jpg: not found
 ```
 
