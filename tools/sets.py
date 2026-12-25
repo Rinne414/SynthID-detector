@@ -26,6 +26,7 @@ class ImageSet:
     half: int | None = None  # keep only one half, chosen by content hash
     skip: str = ""  # leave out names containing this
     max_side: int | None = None  # reduce larger pictures first, as sharing sites do
+    start: int = 0  # leave out this many pictures at the beginning
 
 
 def _bench(folder, truth):
@@ -47,9 +48,9 @@ SETS = [
     _bench("nano-banana-pro", "google"),
     _bench("Imagen-4.0", "google"),
     _bench("Imagen-4.0-Ultra", "google"),
-    ImageSet("kaupane", "test", "google", "kaupane/**/*.parquet"),
+    ImageSet("kaupane-b", "test", "google", "kaupane/**/*.parquet", start=100),
     ImageSet("exdysa", "test", "google", "exdysa/*"),
-    ImageSet("saunak", "test", "google", "saunak/*.zip"),
+    ImageSet("saunak-b", "test", "google", "saunak/*.zip", start=100),
     ImageSet("own-banana", "test", "google", "/test_images/extra/banana/*"),
     ImageSet("own-nb2", "test", "google", "/_data/ai/nb2/*"),
     ImageSet("own-nbp", "test", "google", "/_data/ai/nbp/*"),
@@ -72,6 +73,9 @@ SETS = [
     ImageSet("web-pages-b", "test", "none", "webshots/**/*.parquet", half=1),
     # the only public pictures of Nano Banana 3, so they could not be kept for the test
     ImageSet("viralio-nb3", "seen", "google", "viralio-nb3/*"),
+    # in the first test; its result led to a change, so new pictures took their place
+    ImageSet("kaupane", "seen", "google", "kaupane/**/*.parquet"),
+    ImageSet("saunak", "seen", "google", "saunak/*.zip"),
 ]
 BY_NAME = {s.name: s for s in SETS}
 
@@ -117,9 +121,11 @@ def images(image_set, limit=None):
         if image_set.half is not None and int(key[-1], 16) % 2 != image_set.half:
             continue
         seen.add(key)
-        yield key, name, blob
         count += 1
-        if limit and count >= limit:
+        if count <= image_set.start:
+            continue
+        yield key, name, blob
+        if limit and count - image_set.start >= limit:
             return
 
 

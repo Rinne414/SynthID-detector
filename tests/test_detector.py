@@ -6,6 +6,7 @@ from helpers import jpeg, picture, scaled
 from PIL import Image
 
 from pattern_detector import Detector
+from pattern_detector.hypotheses import wide_search
 
 
 @pytest.fixture(scope="module")
@@ -60,6 +61,15 @@ def test_wide_search_finds_a_resized_crop(detector):
     result = detector.check(part)
 
     assert (result.found, result.stage) == ("google", "wide")
+
+
+@pytest.mark.parametrize("shape", [(1408, 768), (1376, 768), (1264, 848), (1672, 941)])
+def test_wide_search_tries_the_usual_shapes(shape):
+    wanted = shape[0] / shape[1]
+
+    tried = {w / h for h, w in wide_search(600, 1000)}
+
+    assert min(abs(t / wanted - 1) for t in tried) < 0.005
 
 
 def test_very_small_pictures_are_not_judged(detector):

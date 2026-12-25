@@ -22,7 +22,7 @@ _PORTRAIT = {
 _GOOGLE_SCALES = (0.5, 1, 2, 4)
 
 # width / height of the originals the wide search assumes, portrait half
-ASPECTS = (1.0, 0.4315, 0.5604, 0.5714, 0.6688, 0.7297, 0.7483, 0.7778, 0.8028)
+ASPECTS = (1.0, 0.4315, 0.5455, 0.5604, 0.5714, 0.6688, 0.7297, 0.7483, 0.7778, 0.8028)
 
 
 def search_info():

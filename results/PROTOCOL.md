@@ -48,6 +48,7 @@ after everyday edits?
 
 - Share found, by company and by set: the right company has to be named.
 - False finds, separately for photos, other image models and web pages: any find counts.
+- How often the other company was named for a picture with a pattern (added 2026-12-25).
 - 95 % Wilson intervals. The goal is about 1 % false finds or fewer for photos and for
   other image models.
 
@@ -71,6 +72,29 @@ The test was first started with about twice as many pictures. The computer crash
 some 50 of them. Nobody had looked at their scores; they were set aside, and the test began
 again from the start with the smaller numbers above, because it now has to run on four CPU
 threads. Patterns, thresholds and program did not change.
+
+## Change after the first test
+
+The first test was complete on 2026-12-25. Its results are `results/RESULTS.md` in commit
+`d757bc7`. They showed a gap. Screenshots of pictures of 1408 × 768
+were found in 9 of 40 cases (`kaupane`) and 0 of 40 (`saunak`), those of other public sets
+from the same models in 34 to 40 of 40. That shape was missing from the list the slow
+search tries. With it, the scores of six more `kaupane` screenshots, not part of any test,
+rose from 6.0-10.4 to 13.7-23.6.
+
+The shape was added to the list. Nothing else in the program or the patterns changed.
+What follows was written before anything was scored again:
+
+- The thresholds of the slow search are set again by the same rule, from the same design
+  pictures, with the added shape.
+- `kaupane` and `saunak` led to the change, so they no longer count. The 101st to 140th
+  picture of the same datasets take their place (`kaupane-b`, `saunak-b`), with all edits
+  and all searches, and with the other detector on the first 10.
+- Every other picture keeps its scores from the first test. Where nothing was clearly
+  found, the slow search is repeated with the added shape alone, and the higher score
+  counts, as in the changed program. For pictures without a pattern this can only add false
+  finds.
+- Not replaceable: `own-banana` has four pictures in this shape, and there are no others.
 
 ## Commands
 

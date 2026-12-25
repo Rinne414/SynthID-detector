@@ -46,9 +46,9 @@ Not scored before the patterns, thresholds and [the protocol](PROTOCOL.md) were 
 | Set | Dataset | Revision | Licence |
 |---|---|---|---|
 | `bench/*` (15 image models) | [Qwen/Qwen-Image-Bench](https://huggingface.co/datasets/Qwen/Qwen-Image-Bench) | `d2493deb` | Apache-2.0 |
-| `saunak` (Nano Banana) | [SaunakSS/nano-banana-synthetic-images-1500](https://huggingface.co/datasets/SaunakSS/nano-banana-synthetic-images-1500) | `ad3a8487` | CC-BY-4.0 |
+| `saunak`, `saunak-b` (Nano Banana) | [SaunakSS/nano-banana-synthetic-images-1500](https://huggingface.co/datasets/SaunakSS/nano-banana-synthetic-images-1500) | `ad3a8487` | CC-BY-4.0 |
 | `exdysa` (Nano Banana Pro) | [exdysa/nano-banana-pro-generated-1k-clone](https://huggingface.co/datasets/exdysa/nano-banana-pro-generated-1k-clone) | `139b0c85` | MIT |
-| `kaupane` (Nano Banana Pro) | [kaupane/nano-banana-pro-gen](https://huggingface.co/datasets/kaupane/nano-banana-pro-gen) | `5c61390a` | none stated; only measured |
+| `kaupane`, `kaupane-b` (Nano Banana Pro) | [kaupane/nano-banana-pro-gen](https://huggingface.co/datasets/kaupane/nano-banana-pro-gen) | `5c61390a` | none stated; only measured |
 | `midjourney-b` | [saq1b/midjourney-v6.1](https://huggingface.co/datasets/saq1b/midjourney-v6.1) | `97a3ff2a` | MIT |
 | `div2k` (photos) | [yangtao9009/DIV2K](https://huggingface.co/datasets/yangtao9009/DIV2K) | `2b92266e` | Apache-2.0 on the copy; the original is for research |
 | `web-pages-b` (screenshots, other half) | Zexanima/website_screenshots_image_dataset | `61adb4bc` | MIT |

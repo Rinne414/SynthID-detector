@@ -24,6 +24,7 @@ from pattern_detector.patterns import load_info  # noqa: E402
 
 COMPANY = {"google": "google", "google-2024": "google", "openai": "openai"}
 PHOTOS = {"div2k", "own-real"}
+OPENAI_SETS = ("own-gpt", "bench/gpt-image-2")  # shown apart: the results differ
 PAGE_ROWS = ("original", "jpeg75", "jpeg50", "crop_jpeg75", "share", "shot_jpeg85")
 
 
@@ -144,11 +145,29 @@ def by_set(found):
     return markdown(rows)
 
 
-def all_edits(found, wanted):
-    """False finds over the edited pictures of one kind, all edits together."""
+def together(found, wanted, edited_only=False):
+    """[hits, checks] of one kind of picture over all edits."""
     table = count(found, kind)
-    cells = [v for (g, c), v in table.items() if g == wanted and c != "original"]
+    cells = [
+        v
+        for (g, c), v in table.items()
+        if g == wanted and not (edited_only and c == "original")
+    ]
     return [sum(c[0] for c in cells), sum(c[1] for c in cells)]
+
+
+def wrong_company(found):
+    """Pictures with a pattern for which the other company was named, as table rows."""
+    rows = defaultdict(list)
+    checks = 0
+    for (name, key, condition), company in found.items():
+        truth = COMPANY.get(sets.BY_NAME[name].truth)
+        checks += truth is not None
+        if truth and company and company != truth:
+            rows[name, key, company].append(condition)
+    table = [["Set", "Picture", "Named", "Edits"]]
+    table += [[n, f"`{k}`", c, ", ".join(e)] for (n, k, c), e in sorted(rows.items())]
+    return sum(map(len, rows.values())), checks, markdown(table)
 
 
 def comparison(ours, other):
@@ -166,14 +185,17 @@ def comparison(ours, other):
 
 def page_numbers(found, date):
     table = count(found, kind)
-    real, other = table["photos", "original"], table["other AI", "original"]
+    real, other = together(found, "photos"), together(found, "other AI")
+    web, square = (count(found, str)[s, "original"] for s in OPENAI_SETS)
     rows = [
         [c, percent(table["google", c]), percent(table["openai", c])] for c in PAGE_ROWS
     ]
     images = len({(s, k) for s, k, _ in found if kind(s) in ("google", "openai")})
     page = {
-        "falseReal": percent(real, 1),
-        "falseOther": percent(other, 1),
+        **{"realWrong": f"{real[0]}", "realAll": f"{real[1]:,}"},
+        **{"otherWrong": f"{other[0]}", "otherAll": f"{other[1]:,}"},
+        **{"webFound": f"{web[0]}", "webAll": f"{web[1]}"},
+        **{"squareFound": f"{square[0]}", "squareAll": f"{square[1]}"},
         "images": f"{images:,}",
         "date": date,
     }
@@ -194,6 +216,7 @@ def main():
     ours = {k: v for k, v in ours.items() if k not in seen}
     other = read_other(args.other)
     negatives = ("photos", "other AI", "web pages")
+    wrong = wrong_company(ours)
     parts = [
         "# Test results",
         f"Scored {args.date} as laid down in [PROTOCOL.md](PROTOCOL.md). Made by "
@@ -203,16 +226,21 @@ def main():
         "## False finds in pictures without a pattern",
         by_group(ours, kind, negatives),
         "All edits together: "
-        + "; ".join(f"{g} {full(all_edits(ours, g))}" for g in negatives)
+        + "; ".join(f"{g} {full(together(ours, g, True))}" for g in negatives)
         + ".",
+        "## Wrong company named",
+        "In {} of {:,} checks of pictures with a pattern:".format(*wrong[:2]),
+        wrong[2],
         "## Every set",
         "Pictures found / pictures tested. For sets without a pattern these are false finds.",
         by_set(ours),
     ]
     if seen:
         parts += [
-            "## Looked at during development, so not a test",
-            by_group(seen, lambda name: name, ("viralio-nb3",)),
+            "## Looked at before, so not a test",
+            "`viralio-nb3`: during development. The other two: in the first test, which led "
+            "to a change (see the protocol); their scores are from before the change.",
+            by_group(seen, str, tuple(sorted({k[0] for k in seen}))),
         ]
     if other:
         parts += [
