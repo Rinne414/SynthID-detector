@@ -5,27 +5,27 @@
  "channels": ["Y", "Cb", "Cr"],
  "thresholds": {
   "whole": {
-   "google": 5.01,
-   "google-2024": 5.12,
-   "openai": 5.01,
-   "openai-1": 5.46,
-   "openai-1.5": 5.68,
+   "google": 5.75,
+   "google-2024": 5.78,
+   "openai": 5.71,
+   "openai-1": 6.16,
+   "openai-1.5": 6.38,
    "openai-2-early": 8.5,
-   "own": 5.12
+   "own": 5.78
   },
   "native": {
-   "google": 6.56,
-   "google-2024": 6.5,
-   "openai": 6.01,
-   "openai-1": 6.34,
-   "openai-1.5": 6.63,
-   "openai-2-early": 6.75,
-   "own": 6.56
+   "google": 7.33,
+   "google-2024": 7.23,
+   "openai": 6.87,
+   "openai-1": 7.2,
+   "openai-1.5": 7.31,
+   "openai-2-early": 7.51,
+   "own": 7.33
   },
   "wide": {
-   "google": 7.65,
-   "openai": 7.13,
-   "own": 7.65
+   "google": 8.34,
+   "openai": 7.91,
+   "own": 8.34
   }
  },
  "patterns": [
@@ -193,5 +193,5 @@
   "refine_count": 6,
   "refine_steps": [-0.003, -0.0015, 0.0, 0.0015, 0.003]
  },
- "version": "2.1.0"
+ "version": "2.2.0"
 }
