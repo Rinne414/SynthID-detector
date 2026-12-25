@@ -6,6 +6,9 @@ This finds it.
 **[Open the page](https://rinne414.github.io/SynthID-detector/)** and drop a picture. It
 runs in your browser and uploads nothing. There is also a [command line](#command-line).
 
+Of three detectors tested on the same files, this one finds the most pictures
+([numbers](#accuracy)).
+
 "No pattern found" does not mean the picture is real: some pictures from these models are
 missed, and other AI models leave no such pattern. This is a pattern match, not a SynthID
 decoder. The [official checks](#official-checks) read the watermark itself.
@@ -70,6 +73,11 @@ also reads metadata and visible logos, which were not compared. The 6 GPT Image 
 originals missed here are missed by it too: one is the picture named above, the others may
 carry no pattern. ArthurWarlop's does find Google's pattern in screenshots saved as PNG: 4 of
 4 in a quick try.
+
+Not tested: [gpt-image-synthid-detector](https://github.com/newideas99/gpt-image-synthid-detector),
+a neural network for GPT Image 2, and
+[raiw-source-classify](https://github.com/wiltodelta/raiw-source-classify), which names the likely
+generator without looking for a watermark.
 
 [Rules of the test](results/PROTOCOL.md), including what changed after its first run ·
 [all results](results/RESULTS.md)
