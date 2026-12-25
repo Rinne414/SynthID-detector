@@ -14,6 +14,9 @@ test has no pictures for these cases. Patterns and needed strengths are the fina
 Measured on 2026-12-25 without the slow search (`detect.py check --quick`). The 80 Nano
 Banana 3 pictures are in [RESULTS.md](RESULTS.md), under "Looked at before".
 
+ArthurWarlop's detector v0.3 on 4 Google pictures: 4 found as published, 4 as screenshots
+(scaled to 80 %, thin border) saved as PNG, 0 as the same screenshots saved as JPEG 85.
+
 ## A pattern of your own
 
 Patterns made with `detect.py build` from Nano Banana Pro pictures of T2I-CoReBench-Images,

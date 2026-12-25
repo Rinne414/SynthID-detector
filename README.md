@@ -46,8 +46,8 @@ The same files with version 0.3 of
 | False finds, photos and web pages | 0 of 30 | 0 of 30 |
 | False finds, other AI models | 1 of 90 | 2 of 90 |
 
-It does find Google's pattern in screenshots saved as PNG: 4 of 4 in a quick try. The same
-four saved as JPEG 85 were missed.
+ArthurWarlop's does find Google's pattern in screenshots saved as PNG: 4 of 4 in a quick
+try. The same four saved as JPEG 85 were missed.
 
 That project's own test, on other files, reports 97 % for originals and 18 % for JPEG 75
 (version 0.2).
@@ -60,6 +60,7 @@ That project's own test, on other files, reports 97 % for originals and 18 % for
 | Models | Original files found |
 |---|---|
 | Nano Banana, 2, Pro | 39 of 40, 42 of 43, 119 of 120 |
+| Nano Banana, version not recorded | 9 of 10 |
 | Nano Banana 2 Lite | 25 of 32 |
 | Imagen 4, Imagen 4 Ultra | 40 of 40 each |
 | GPT Image 2 | 34 of 40 from the web |
@@ -79,8 +80,8 @@ untested, because no public picture set was found. DALL-E 3 leaves no pattern th
 - In a crop or screenshot, at least half of the original must be visible and fill a fifth of
   the picture.
 - A new model may leave a different pattern.
-- A model trained on pictures from another one can pick up a trace of its pattern. Some
-  Qwen-Image-2.1 pictures show one of early GPT Image 2, so far below the needed strength.
+- Some Qwen-Image-2.1 pictures carry a trace of the early GPT Image 2 pattern. All 560 tried
+  stayed below the needed strength (at most 7.6 of 8.5).
 - Do not use it as the only proof of anything.
 
 ## Command line
@@ -127,8 +128,9 @@ python detect.py build --source mymodel=folder/
 4. The needed strengths were set on pictures without a pattern, then fixed before the test.
 
 The patterns of GPT Image 1, 1.5 and early 2 are probably no watermark but a trait of the
-models: every picture size has another one, and some pictures are older than OpenAI's
-[watermark](https://openai.com/index/advancing-content-provenance).
+models: most of the pictures are older than OpenAI's
+[watermark](https://openai.com/index/advancing-content-provenance), and each of the three
+sizes of GPT Image 1 has a pattern of its own.
 
 `pattern_detector/` is the Python version, `docs/` the page. The tests check that both get
 the same strengths. For crops and screenshots the page stops at the first match, so its
@@ -155,7 +157,9 @@ patterns from them.
 They are more reliable. The picture is uploaded.
 
 - Google: ask the Gemini app, or use the [SynthID Detector](https://synthid.com)
-- OpenAI: [Verify](https://openai.com/verify)
+- OpenAI: [Verify](https://openai.com/verify). Its watermark
+  [does not cover](https://help.openai.com/en/articles/8912793-c2pa-and-synthid-in-openai-generated-images)
+  GPT Image 1 and 1.5 pictures from the API.
 
 ## Also here
 

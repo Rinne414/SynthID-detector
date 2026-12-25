@@ -167,7 +167,7 @@ tr > :nth-child(n + 2) { padding-left: 14px; text-align: right; font-variant-num
   .sheet { padding: 20px 18px 24px; }
   table { font-size: 15px; }
   thead th { font-size: 14px; }
-  tr > :nth-child(n + 2) { padding-left: 10px; }
+  tr > :nth-child(n + 2) { padding-left: 8px; }
   .official { flex-basis: 100%; }
   .official span { display: block; }
   .official a { margin: 0 16px 0 0; }
@@ -175,4 +175,5 @@ tr > :nth-child(n + 2) { padding-left: 14px; text-align: right; font-variant-num
   body:not(.empty) .buttons button { flex: 1 1 auto; padding: 0 12px; }
   body:not(.empty) .buttons #stop { order: -1; flex-basis: 100%; }
 }
+@media (min-width: 375px) { tbody th { white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
