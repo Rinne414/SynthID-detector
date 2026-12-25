@@ -1,27 +1,18 @@
-# Google and OpenAI pattern check
+# Google / OpenAI picture check
 
-Many pictures from Google's and OpenAI's image models carry a fixed pattern. It is too faint
-to see, but nearly the same from picture to picture, so it can be looked for. This tool does
-that.
+Google's and OpenAI's image models leave a faint, fixed pattern in many of their pictures.
+This finds it.
 
-**[Open the page](https://rinne414.github.io/SynthID-detector/)**, drop a picture, and it
-says "Google pattern found", "OpenAI pattern found" or "Not found". Everything is computed
-in your browser and the picture stays on your device. The same check runs on the
-[command line](#command-line).
+**[Open the page](https://rinne414.github.io/SynthID-detector/)** and drop a picture. It
+runs in your browser and uploads nothing. There is also a [command line](#command-line).
 
-- **Found** means that the picture, or a picture inside it, came out of one of the models
-  listed below. False finds happen; see the test.
-- **Not found does not mean that a picture is real.** Many OpenAI pictures are missed even as
-  original files, compression or editing can erase the pattern, and other AI models leave
-  nothing to find here.
-- The tool does not decode SynthID, Google's watermark. The pattern may be the watermark
-  itself or another trace of how these models make pictures. For a reading of the real
-  watermark, use the [official checks](#official-checks).
+"No pattern found" does not mean the picture is real: many OpenAI pictures are missed, and
+other AI models leave no such pattern. This is a pattern match, not a SynthID decoder. The
+[official checks](#official-checks) read the watermark itself.
 
-## How well it works
+## Accuracy
 
-Tested on 2026-12-25 with pictures that took no part in building the patterns or setting
-the needed strengths. How often the right company was named:
+Tested on 2026-12-25 with pictures that were not used to build it. Pattern found:
 
 | Picture | Google (325 pictures) | OpenAI, collected on the web | OpenAI, a set of 1024 × 1024 |
 |---|---|---|---|
@@ -32,10 +23,9 @@ the needed strengths. How often the right company was named:
 | Cropped, JPEG 75 | 78% | 28 of 40 | 0 of 40 |
 | Screenshot, JPEG 85 | 85% | 31 of 40 | 0 of 40 |
 
-The page shows the two OpenAI sets together: 42 % for original files.
+The page shows both OpenAI sets together: 42 % for original files.
 
-How often a pattern was "found" in pictures that have none. Many of these pictures were
-checked twice, as the original file and after one of the edits above:
+Found by mistake:
 
 | Pictures | False finds | 95 % interval |
 |---|---|---|
@@ -43,12 +33,10 @@ checked twice, as the original file and after one of the edits above:
 | Other AI models: FLUX.2, Seedream, Midjourney, Qwen, older GPT Image and others | 3 of 440 checks (0.7 %) | 0.2-2.0 % |
 | Screenshots of web pages | 0 of 50 checks | 0-7.1 % |
 
-The wrong company was named in 6 of 2,430 checks. Five of these are one picture from the
-OpenAI folder that matches the Google pattern strongly and may be filed wrongly.
+The wrong company was named in 6 of 2,430 checks, 5 of them for the same picture.
 
-Side by side with version 0.3 of
-[ArthurWarlop's detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector),
-unmodified, on the same files (a part of the test, because of its running time):
+The same files with version 0.3 of
+[ArthurWarlop's detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector):
 
 | Pictures | This version | ArthurWarlop v0.3 |
 |---|---|---|
@@ -60,33 +48,34 @@ unmodified, on the same files (a part of the test, because of its running time):
 | False finds, photos and web pages | 0 of 30 | 0 of 30 |
 | False finds, other AI models | 1 of 110 | 2 of 110 |
 
-Other pictures give other numbers: that project's own test, on other Nano Banana files,
-reports 97 % for originals and 18 % for JPEG 75 (version 0.2). Some of the sets used here were
-in its earlier tests.
+That project's own test, on other files, reports 97 % for originals and 18 % for JPEG 75
+(version 0.2).
 
-A first run of the test showed that the search left out a common Google format,
-1408 × 768. It was added, and the two picture sets that had shown it were replaced by new
-pictures from the same sources. The rules, written down before each run, are in
-[results/PROTOCOL.md](results/PROTOCOL.md); every set is in
-[results/RESULTS.md](results/RESULTS.md).
+[Rules of the test](results/PROTOCOL.md), including what changed after its first run ·
+[all results](results/RESULTS.md)
 
-## Which models
+## Models
 
-| Company | Models with the pattern | Evidence |
-|---|---|---|
-| Google | Nano Banana, Nano Banana 2, Nano Banana Pro | In the test, original files: 39 of 40, 42 of 43 and 119 of 120. Ten more of an unknown Nano Banana version: 9 |
-| Google | Imagen 4, Imagen 4 Ultra | In the test, original files: 40 of 40 each |
-| Google | Nano Banana 2 Lite | In the test, original files: 25 of 32 |
-| Google | Nano Banana 3 | Not in the test. 73 of 80 web pictures seen during development |
-| Google | Gemini 2.0 Flash (a pattern of its own) | Not in the test. Development pictures: 99 of 100 original files, 59 as JPEG 75. Not looked for in screenshots and resized crops |
-| OpenAI | GPT Image 2 | In the test, original files: 34 of 40 from the web, 0 of 40 from a set of 1024 × 1024 pictures, which have a different pattern |
-| OpenAI | GPT Image 2.5 | Not in the test. Development pictures, all 1254 × 1254: 20 of 20 |
+| Models | Original files found |
+|---|---|
+| Nano Banana, 2, Pro | 39 of 40, 42 of 43, 119 of 120 |
+| Nano Banana 2 Lite | 25 of 32 |
+| Imagen 4, Imagen 4 Ultra | 40 of 40 each |
+| GPT Image 2 | 34 of 40 from the web, 0 of 40 at 1024 × 1024 |
+| Nano Banana 3 * | 73 of 80 |
+| Gemini 2.0 Flash * | 99 of 100, but not in screenshots or resized crops |
+| GPT Image 2.5 * | 20 of 20, all 1254 × 1254 |
 
-Numbers marked as development are in [results/DEVELOPMENT.md](results/DEVELOPMENT.md). Model
-names and dates were checked on 2026-12-24 in [Google's
-list](https://ai.google.dev/gemini-api/docs/deprecations). Google also sells
-`gemini-nano-banana-2.1` (since 2026-10-06), for which no public picture set was found, so
-it is not tested. `gemini-2.5-flash-image` will be shut down on 2027-03-15.
+\* Not in the test; measured [during development](results/DEVELOPMENT.md). Nano Banana 2.1 is
+untested, because no public picture set was found.
+
+## Limits
+
+- Both sides need at least 128 pixels.
+- In a crop or screenshot, at least half of the original must be visible and fill a fifth of
+  the picture.
+- A new model may leave a different pattern.
+- Do not use it as the only proof of anything.
 
 ## Command line
 
@@ -97,7 +86,7 @@ pip install -r requirements.txt
 python detect.py check picture.jpg
 python detect.py check -v folder/          # every score, whole folders
 python detect.py check --json *.png
-python detect.py check --quick folder/     # skip the search for screenshots and resized crops
+python detect.py check --quick folder/     # skip screenshots and resized crops
 ```
 
 ```
@@ -105,101 +94,62 @@ picture.jpg: FOUND Google pattern, whole picture (strength 16.5, needed 5.0)
 photo.jpg: not found
 ```
 
-The strength is measured in standard deviations of the noise. `-t` replaces the needed
-strength. A check takes under a second when the pattern is seen in the whole picture. When
-nothing turns up, the search for screenshots and resized crops takes about 20 seconds in
-Python and 5 to 15 seconds in the browser.
+Strength is in standard deviations of the noise; `-t` sets the needed strength. A picture
+takes under a second, or about 20 seconds when nothing is found at first (5 to 15 in the
+browser).
 
-Exit codes: `0` nothing found, `1` a file could not be read, `2` Google, `3` OpenAI, `4` a
-pattern you made yourself. With several files, the first find counts.
+Exit codes: `0` nothing found, `1` unreadable file, `2` Google, `3` OpenAI, `4` your own
+pattern. With several files, the first find counts.
 
-### A pattern of your own
-
-With enough pictures from one model you can look for its pattern, if it leaves one:
+To look for the pattern of another model, build it from 15 or more complete pictures
+([how well that works](results/DEVELOPMENT.md)):
 
 ```bash
 python detect.py build --source mymodel=folder/
 ```
 
-The pictures must be complete, neither cropped nor captured from a screen. In a try with 40
-other Nano Banana Pro pictures, a pattern made from 15 recognised all of them as PNG and 35
-as JPEG 75; one made from 50 recognised all of them both ways
-([details](results/DEVELOPMENT.md)). `check` then uses the new pattern from `patterns/`.
-`gen_reference.py` makes pictures through the Gemini API (needs a paid key).
+`gen_reference.py` makes such pictures through the Gemini API (paid key).
 
 ## How it works
 
-1. The picture is cut into 8 × 8 blocks, as JPEG does. Each frequency value is replaced by
-   a score that is large where a faint added signal would show and zero where compression
-   has already removed everything. This is what makes JPEG files work.
-2. The same scores, averaged over hundreds of pictures from one company, give the pattern:
-   what the pictures show cancels out, what they share remains. The pattern stretches with
-   the picture, so one square copy is enough for all formats.
-3. Scores and pattern are laid over each other at every offset. A match gives one sharp
-   peak. Tried are the whole picture (also turned, mirrored and inside plain borders),
-   then unscaled crops of the sizes these models make, then about 4,000 combinations of
-   scale and format, for screenshots and resized crops.
-4. The needed strengths were set on pictures without a pattern, then fixed, then tested.
+1. The picture is cut into 8 × 8 blocks, as in a JPEG. Every frequency gets a score: large
+   where a faint signal would show, zero where compression has removed everything.
+2. The pattern is the average of these scores over hundreds of pictures. What they show
+   cancels out, what they share stays.
+3. Picture and pattern are compared at every offset. A match gives one sharp peak. First the
+   whole picture is tried, then crops, then about 4,000 scales and formats for screenshots.
+4. The needed strengths were set on pictures without a pattern, then fixed before the test.
 
-`pattern_detector/` is the Python version and `docs/` is the page. The automated tests
-check that both get the same strengths. For crops and screenshots the page stops at the
-first match, so it can show a lower strength than Python for the same answer. The kernel of
-the page is `wasm/kernel.ts`.
+`pattern_detector/` is the Python version, `docs/` the page. The tests check that both get
+the same strengths. For crops and screenshots the page stops at the first match, so its
+strength can be lower.
 
 ## Where this comes from
 
 - **December 2025:** [reverse-SynthID](https://github.com/aloshdenny/reverse-SynthID)
   showed that averaging Gemini pictures brings out a fixed pattern.
-- **16 May 2026:** this project started with that idea and three templates made from 12 to
-  14 pictures each, with a page that runs in the browser. Later tests showed that the
-  templates recognised only the pictures they were made from: 0 of 33 new AI pictures were
-  found. The README said so from July; the page kept saying the opposite until version 2.
+- **16 May 2026:** this project started from that idea, with three templates made from 12 to
+  14 pictures each. They recognised only those pictures: 0 of 33 new ones were found. The
+  README said so from July, the page not until version 2.
 - **16 December 2026:** Arthur Warlop published
   [SynthID-AI-Watermark-Detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector),
   with patterns from public datasets that recognise new pictures.
-- **24 December 2026:** version 2 of this project, a new program. Its patterns are averages
-  over public datasets, partly the same ones. It contains no code and no pattern files from
-  the other two projects.
+- **24 December 2026:** version 2 of this project, a new program with patterns averaged from
+  public datasets, partly the same ones. No code or pattern files come from the other two.
 
-The pictures behind the patterns and the test, with licences:
-[results/DATASETS.md](results/DATASETS.md). `tools/build_patterns.py` makes the patterns
-again from them.
-
-## Limits
-
-- Crops and screenshots are found less often. At least half of the original must be visible,
-  and it must fill at least a fifth of the picture.
-- Pictures in unusual formats are found when they are complete, but mostly not after a
-  resized crop or a screenshot: that search knows ten common formats.
-- Each side needs at least 128 pixels. Small pictures and strong compression lose the
-  pattern first.
-- The patterns belong to the models of 2026. A new model may leave a different one.
-- Do not use this as the only proof of anything, in court, in the news or in moderation.
+[Pictures used, with licences](results/DATASETS.md). `tools/build_patterns.py` rebuilds the
+patterns from them.
 
 ## Official checks
 
-They read the watermark itself, so their answer counts for more. The picture is uploaded.
+They are more reliable. The picture is uploaded.
 
-- Google: ask in the Gemini app whether a picture was made with Google AI, or use the
-  [SynthID Detector](https://synthid.com)
-- OpenAI: [Verify](https://openai.com/verify). OpenAI says that a negative answer there is
-  not conclusive either ([announcement](https://openai.com/index/advancing-content-provenance)).
+- Google: ask the Gemini app, or use the [SynthID Detector](https://synthid.com)
+- OpenAI: [Verify](https://openai.com/verify)
 
-## The other detector: `ai_detector/`
+## Also here
 
-A separate experiment that asks "does this look AI-generated?" with CLIP features. It needs
-no pattern, runs only in Python and was tested with pictures from Google and OpenAI models
-only. See [ai_detector/README.md](ai_detector/README.md).
-
-## Files
-
-- `detect.py`: command line
-- `pattern_detector/`: the detector in Python
-- `docs/`: the page (GitHub Pages), the patterns and the needed strengths
-- `wasm/`: source of `docs/kernel.wasm` and how to build it
-- `tools/`: building patterns, setting the needed strengths, the test, the comparison
-- `results/`: protocol, datasets, all test results, development measurements
-- `tests/`: automated tests, `python -m pytest`
-- `gen_reference.py`: makes reference pictures through the Gemini API
+[`ai_detector/`](ai_detector/README.md) is a separate experiment that asks "does this look
+AI-generated?" without a pattern. Tests: `python -m pytest`.
 
 MIT licence, see [LICENSE](LICENSE).
