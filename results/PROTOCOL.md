@@ -148,6 +148,15 @@ one picture from the web carries both such a pattern and the one of today's Open
   of Nano Banana Pro, about 200 GPT pictures from the web, some of them in `own-gpt`, and
   pictures of the new sources that are not in the test.
 
+## Correction after this test
+
+`jorge-gpt1` was listed as GPT Image 1, a guess from the name and date of the dataset. One of
+its 26 pictures was found. The signed C2PA record in every one of these files names
+DALL-E, an older OpenAI model with no known pattern. The set is now `jorge-dalle3`, among the
+pictures without a pattern, and is scored like those: 25 original files and 15 edited ones.
+The one find counts as a false find, although it names the right company. The labels of the
+other sets stay as they were, also where many pictures were missed.
+
 ## Commands
 
 ```bash

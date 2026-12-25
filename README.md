@@ -6,34 +6,32 @@ This finds it.
 **[Open the page](https://rinne414.github.io/SynthID-detector/)** and drop a picture. It
 runs in your browser and uploads nothing. There is also a [command line](#command-line).
 
-"No pattern found" does not mean the picture is real: many OpenAI pictures are missed, and
-other AI models leave no such pattern. This is a pattern match, not a SynthID decoder. The
-[official checks](#official-checks) read the watermark itself.
+"No pattern found" does not mean the picture is real: some pictures from these models are
+missed, and other AI models leave no such pattern. This is a pattern match, not a SynthID
+decoder. The [official checks](#official-checks) read the watermark itself.
 
 ## Accuracy
 
-Tested on 2026-12-25 with pictures that were not used to build it. Pattern found:
+Tested on 2026-12-26 with pictures that were not used to build it. Pattern found:
 
-| Picture | Google (325 pictures) | OpenAI, collected on the web | OpenAI, a set of 1024 × 1024 |
+| Picture | Google (325 pictures) | GPT Image 2 (40, from the web) | GPT Image 1 and 1.5 (120) |
 |---|---|---|---|
-| Original file | 97% | 34 of 40 | 0 of 40 |
-| Saved as JPEG 75 | 94% | 34 of 40 | 0 of 40 |
-| Saved as JPEG 50 | 85% | 31 of 40 | 0 of 40 |
-| Resized to 50-100 %, JPEG 80-90 | 93% | 34 of 40 | 1 of 40 |
-| Cropped, JPEG 75 | 78% | 28 of 40 | 0 of 40 |
-| Screenshot, JPEG 85 | 85% | 31 of 40 | 0 of 40 |
-
-The page shows both OpenAI sets together: 42 % for original files.
+| Original file | 97% | 85% | 89% |
+| Saved as JPEG 75 | 94% | 85% | 89% |
+| Saved as JPEG 50 | 85% | 80% | 89% |
+| Resized to 50-100 %, JPEG 80-90 | 93% | 85% | 89% |
+| Cropped, JPEG 75 | 78% | 70% | 87% |
+| Screenshot, JPEG 85 | 85% | 78% | 0% |
 
 Found by mistake:
 
 | Pictures | False finds | 95 % interval |
 |---|---|---|
 | Real photos | 2 of 450 checks (0.4 %) | 0.1-1.6 % |
-| Other AI models: FLUX.2, Seedream, Midjourney, Qwen, older GPT Image and others | 3 of 440 checks (0.7 %) | 0.2-2.0 % |
-| Screenshots of web pages | 0 of 50 checks | 0-7.1 % |
+| Other AI models: FLUX.2, Seedream, Midjourney, Qwen and others | 4 of 400 checks (1.0 %) | 0.4-2.5 % |
+| Screenshots of web pages | 0 of 50 checks | 0.0-7.1 % |
 
-The wrong company was named in 6 of 2,430 checks, 5 of them for the same picture.
+The wrong company was named in 6 of 2,910 checks.
 
 The same files with version 0.3 of
 [ArthurWarlop's detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector):
@@ -44,9 +42,12 @@ The same files with version 0.3 of
 | Google, JPEG 75 | 84 of 93 | 49 of 93 |
 | Google, resized, JPEG 80-90 | 83 of 93 | 7 of 93 |
 | Google, screenshot, JPEG 85 | 76 of 93 | 0 of 93 |
-| OpenAI, original file | 8 of 20 | 0 of 20 |
+| GPT Image 2, original file | 8 of 10 | 0 of 10 |
 | False finds, photos and web pages | 0 of 30 | 0 of 30 |
-| False finds, other AI models | 1 of 110 | 2 of 110 |
+| False finds, other AI models | 1 of 90 | 2 of 90 |
+
+It does find Google's pattern in screenshots saved as PNG: 4 of 4 in a quick try. The same
+four saved as JPEG 85 were missed.
 
 That project's own test, on other files, reports 97 % for originals and 18 % for JPEG 75
 (version 0.2).
@@ -61,13 +62,16 @@ That project's own test, on other files, reports 97 % for originals and 18 % for
 | Nano Banana, 2, Pro | 39 of 40, 42 of 43, 119 of 120 |
 | Nano Banana 2 Lite | 25 of 32 |
 | Imagen 4, Imagen 4 Ultra | 40 of 40 each |
-| GPT Image 2 | 34 of 40 from the web, 0 of 40 at 1024 × 1024 |
+| GPT Image 2 | 34 of 40 from the web |
+| GPT-4o and GPT Image 1 | 68 of 80, but not in screenshots |
+| GPT Image 1.5 | 39 of 40, but not in screenshots, and only 1024 × 1024 |
 | Nano Banana 3 * | 73 of 80 |
 | Gemini 2.0 Flash * | 99 of 100, but not in screenshots or resized crops |
 | GPT Image 2.5 * | 20 of 20, all 1254 × 1254 |
+| GPT Image 2, early pictures, May 2026 or before * | 93 of 105, but not in screenshots, and only 1024 × 1024 |
 
 \* Not in the test; measured [during development](results/DEVELOPMENT.md). Nano Banana 2.1 is
-untested, because no public picture set was found.
+untested, because no public picture set was found. DALL-E 3 leaves no pattern that is known.
 
 ## Limits
 
@@ -75,6 +79,8 @@ untested, because no public picture set was found.
 - In a crop or screenshot, at least half of the original must be visible and fill a fifth of
   the picture.
 - A new model may leave a different pattern.
+- A model trained on pictures from another one can pick up a trace of its pattern. Some
+  Qwen-Image-2.1 pictures show one of early GPT Image 2, so far below the needed strength.
 - Do not use it as the only proof of anything.
 
 ## Command line
@@ -119,6 +125,10 @@ python detect.py build --source mymodel=folder/
 3. Picture and pattern are compared at every offset. A match gives one sharp peak. First the
    whole picture is tried, then crops, then about 4,000 scales and formats for screenshots.
 4. The needed strengths were set on pictures without a pattern, then fixed before the test.
+
+The patterns of GPT Image 1, 1.5 and early 2 are probably no watermark but a trait of the
+models: every picture size has another one, and some pictures are older than OpenAI's
+[watermark](https://openai.com/index/advancing-content-provenance).
 
 `pattern_detector/` is the Python version, `docs/` the page. The tests check that both get
 the same strengths. For crops and screenshots the page stops at the first match, so its

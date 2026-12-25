@@ -61,7 +61,6 @@ SETS = [
         "weathon-gpt15", "test", "openai-1.5", "weathon-gpt15/images/*_original.png"
     ),
     ImageSet("tungtom-gpt1", "test", "openai-1", "tungtom-gpt1/*.png"),
-    ImageSet("jorge-gpt1", "test", "openai-1", "jorge-gpt1/*.png"),
     ImageSet("mega-gpt1", "test", "openai-1", "mega-gpt1/*.png"),
     _bench("FLUX.2-pro", "none"),
     _bench("FLUX.2_max", "none"),
@@ -71,6 +70,7 @@ SETS = [
     _bench("GLM-Image", "none"),
     _bench("kling_v2_1", "none"),
     _bench("Qwen-Image-2.0-pro", "none"),
+    ImageSet("jorge-dalle3", "test", "none", "jorge-gpt1/*.png"),
     ImageSet("midjourney-b", "test", "none", "mj-saq1b/*"),
     ImageSet("div2k", "test", "none", "div2k/*.zip"),
     ImageSet("own-real", "test", "none", "/_data/real/**/*"),
