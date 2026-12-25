@@ -9,16 +9,16 @@
 set -eu
 read -ra python <<<"${RUNNER:-python}"
 cd "$(dirname "$0")/.."
-out=_data/wm/test
+out=${OUT:-_data/wm/test}
 mkdir -p "$out/taken"
 edits=jpeg75,jpeg50,crop_jpeg75,share,shot_jpeg85
 ai=bench/FLUX.2-pro,bench/FLUX.2_max,bench/Seedream-4.5,bench/Seedream-5.0
 ai=$ai,bench/HunyuanImage-3.0,bench/GLM-Image,bench/kling_v2_1,bench/Qwen-Image-2.0-pro
-ai=$ai,bench/GPT-Image-1,bench/GPT-Image-1.5,midjourney-b
+ai=$ai,midjourney-b
 photos=div2k,own-real
 made=bench/nano-banana-2.0,bench/nano-banana-pro,bench/Imagen-4.0,bench/Imagen-4.0-Ultra
 made=$made,kaupane-b,exdysa,saunak-b,own-banana,own-nb2,own-nbp,own-nb2lite
-made=$made,bench/gpt-image-2,own-gpt
+made=$made,own-gpt,yufan-gpt2,weathon-gpt15,tungtom-gpt1,jorge-gpt1,mega-gpt1
 
 parts() { # name, number of parts, options
   local name=$1 count=$2 i

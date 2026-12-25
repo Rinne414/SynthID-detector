@@ -63,9 +63,9 @@ class Detector:
         return Result(None, None, *nearest[1:3], scores)
 
     def limit(self, stage, name):
-        """Needed strength. Patterns the user built get the strictest one of the stage."""
+        """Needed strength; "own" is for patterns the user built."""
         limits = self.info["thresholds"][stage]
-        return limits.get(name, max(limits.values()))
+        return limits.get(name, limits["own"])
 
     def prepare(self, rgb):
         planes = read_planes(self.engine, rgb)

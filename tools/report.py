@@ -22,9 +22,12 @@ import sets  # noqa: E402
 
 from pattern_detector.patterns import load_info  # noqa: E402
 
-COMPANY = {"google": "google", "google-2024": "google", "openai": "openai"}
+COMPANY = {
+    p["name"]: "google" if p["name"].startswith("google") else "openai"
+    for p in load_info()["patterns"]
+}
+MADE = ("google", "openai", "early openai")  # early: patterns of their own
 PHOTOS = {"div2k", "own-real"}
-OPENAI_SETS = ("own-gpt", "bench/gpt-image-2")  # shown apart: the results differ
 PAGE_ROWS = ("original", "jpeg75", "jpeg50", "crop_jpeg75", "share", "shot_jpeg85")
 
 
@@ -45,6 +48,8 @@ def read_ours(paths):
     for path in paths:
         with open(path, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
+                if sets.BY_NAME[row["set"]].split == "used":
+                    continue
                 at = row["set"], row["key"], row["condition"]
                 found.setdefault(at, None)
                 if row["stage"] == "none" or found[at]:
@@ -52,7 +57,7 @@ def read_ours(paths):
                 margins = [
                     (float(row[name]) - limit, name)
                     for name, limit in limits[row["stage"]].items()
-                    if row[name]
+                    if row.get(name)  # older files have fewer patterns
                 ]
                 if margins and max(margins)[0] >= 0:
                     found[at] = COMPANY[max(margins)[1]]
@@ -99,9 +104,9 @@ def count(found, group_of):
 
 
 def kind(name):
-    truth = COMPANY.get(sets.BY_NAME[name].truth)
-    if truth:
-        return truth
+    truth = sets.BY_NAME[name].truth
+    if truth in COMPANY:
+        return "early openai" if truth.startswith("openai-") else COMPANY[truth]
     if name in PHOTOS:
         return "photos"
     return "web pages" if name.startswith("web-pages") else "other AI"
@@ -176,7 +181,7 @@ def comparison(ours, other):
     a, b = count(a, kind), count(b, kind)
     rows = [["Pictures", "Edit", "This version", "ArthurWarlop v0.3"]]
     order = {c: i for i, c in enumerate(edits.CONDITIONS)}
-    kinds = ("google", "openai", "photos", "other AI", "web pages")
+    kinds = (*MADE, "photos", "other AI", "web pages")
     for group, condition in sorted(a, key=lambda k: (kinds.index(k[0]), order[k[1]])):
         cell = group, condition
         rows.append([group, condition, full(a[cell]), full(b[cell])])
@@ -186,16 +191,11 @@ def comparison(ours, other):
 def page_numbers(found, date):
     table = count(found, kind)
     real, other = together(found, "photos"), together(found, "other AI")
-    web, square = (count(found, str)[s, "original"] for s in OPENAI_SETS)
-    rows = [
-        [c, percent(table["google", c]), percent(table["openai", c])] for c in PAGE_ROWS
-    ]
-    images = len({(s, k) for s, k, _ in found if kind(s) in ("google", "openai")})
+    rows = [[c, *(percent(table[made, c]) for made in MADE)] for c in PAGE_ROWS]
+    images = len({(s, k) for s, k, _ in found if kind(s) in MADE})
     page = {
         **{"realWrong": f"{real[0]}", "realAll": f"{real[1]:,}"},
         **{"otherWrong": f"{other[0]}", "otherAll": f"{other[1]:,}"},
-        **{"webFound": f"{web[0]}", "webAll": f"{web[1]}"},
-        **{"squareFound": f"{square[0]}", "squareAll": f"{square[1]}"},
         "images": f"{images:,}",
         "date": date,
     }
@@ -222,7 +222,8 @@ def main():
         f"Scored {args.date} as laid down in [PROTOCOL.md](PROTOCOL.md). Made by "
         "`tools/report.py`; in brackets: count and 95 % interval.",
         "## Pattern found, by company",
-        by_group(ours, kind, ("google", "openai")),
+        "Early openai: GPT Image 1 and 1.5, and GPT Image 2 pictures uploaded in May 2026.",
+        by_group(ours, kind, MADE),
         "## False finds in pictures without a pattern",
         by_group(ours, kind, negatives),
         "All edits together: "

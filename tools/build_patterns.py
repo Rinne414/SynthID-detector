@@ -30,6 +30,9 @@ SOURCES = {
     "nano-banana-pro": ("google", f"{COREBENCH}/Nano-Banana-Pro/*/*.png"),
     "gpt-image-2": ("openai", "raw/synthid-research/gpt-image-2/*"),
     "gemini-2.0-flash": ("google-2024", f"{COREBENCH}/Gemini-2.0-Flash/*/*.png"),
+    "gpt-image-2-early": ("openai-2-early", "raw/qwen-bench/images/gpt-image-2/*"),
+    "gpt-image-1.5": ("openai-1.5", "raw/corebench-part/GPT-Image-1.5/**/*.png"),
+    "gpt-image-1": ("openai-1", "raw/qwen-bench/images/GPT-Image-1/*"),
 }
 PICTURES = 900  # per source; more made no visible difference
 

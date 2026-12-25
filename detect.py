@@ -16,8 +16,11 @@ LABELS = {
     "google": "Google pattern",
     "openai": "OpenAI pattern",
     "google-2024": "Google pattern (older models)",
+    "openai-2-early": "OpenAI pattern (GPT Image 2, early pictures)",
+    "openai-1.5": "OpenAI pattern (GPT Image 1.5)",
+    "openai-1": "OpenAI pattern (GPT Image 1)",
 }
-EXIT_CODES = {"google": 2, "google-2024": 2, "openai": 3}
+EXIT_CODES = {name: 2 if name.startswith("google") else 3 for name in LABELS}
 EXIT_OWN_PATTERN = 4
 EXIT_FILE_ERROR = 1
 STAGE_TEXT = {

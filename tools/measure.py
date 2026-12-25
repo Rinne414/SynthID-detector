@@ -21,10 +21,10 @@ import sets  # noqa: E402
 
 from pattern_detector.detector import STAGES, Detector  # noqa: E402
 from pattern_detector.image import open_rgb  # noqa: E402
-from pattern_detector.patterns import load_patterns  # noqa: E402
+from pattern_detector.patterns import load_info, load_patterns  # noqa: E402
 from pattern_detector.score import MIN_SIDE  # noqa: E402
 
-PATTERNS = ("google", "openai", "google-2024")
+PATTERNS = tuple(p["name"] for p in load_info()["patterns"])
 FIELDS = ("set", "key", "name", "condition", "width", "height", "stage", *PATTERNS)
 AHEAD = 12  # images prepared in advance
 

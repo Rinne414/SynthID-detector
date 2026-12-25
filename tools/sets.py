@@ -14,14 +14,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "_data" / "wm" / "raw"
+BENCH = "qwen-bench/images"
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 @dataclass(frozen=True)
 class ImageSet:
     name: str
-    split: str  # "design", "test" or "seen"
-    truth: str  # "google", "google-2024", "openai" or "none"
+    split: str  # "design", "test", "seen" or "used" (no longer reported)
+    truth: str  # name of the pattern, or "none"
     where: str  # folder/glob below DATA (or ROOT when it starts with "/"), .zip or .parquet
     half: int | None = None  # keep only one half, chosen by content hash
     skip: str = ""  # leave out names containing this
@@ -30,7 +31,7 @@ class ImageSet:
 
 
 def _bench(folder, truth):
-    return ImageSet(f"bench/{folder}", "test", truth, f"qwen-bench/images/{folder}/*")
+    return ImageSet(f"bench/{folder}", "test", truth, f"{BENCH}/{folder}/*")
 
 
 SETS = [
@@ -55,8 +56,14 @@ SETS = [
     ImageSet("own-nb2", "test", "google", "/_data/ai/nb2/*"),
     ImageSet("own-nbp", "test", "google", "/_data/ai/nbp/*"),
     ImageSet("own-nb2lite", "test", "google", "/_data/ai/nb2lite/*"),
-    _bench("gpt-image-2", "openai"),
     ImageSet("own-gpt", "test", "openai", "/_data/ai/gpt/*"),
+    ImageSet("yufan-gpt2", "test", "openai-2-early", "yufan-gpt2/images/*"),
+    ImageSet(
+        "weathon-gpt15", "test", "openai-1.5", "weathon-gpt15/images/*_original.png"
+    ),
+    ImageSet("tungtom-gpt1", "test", "openai-1", "tungtom-gpt1/*.png"),
+    ImageSet("jorge-gpt1", "test", "openai-1", "jorge-gpt1/*.png"),
+    ImageSet("mega-gpt1", "test", "openai-1", "mega-gpt1/*.png"),
     _bench("FLUX.2-pro", "none"),
     _bench("FLUX.2_max", "none"),
     _bench("Seedream-4.5", "none"),
@@ -65,8 +72,6 @@ SETS = [
     _bench("GLM-Image", "none"),
     _bench("kling_v2_1", "none"),
     _bench("Qwen-Image-2.0-pro", "none"),
-    _bench("GPT-Image-1", "none"),
-    _bench("GPT-Image-1.5", "none"),
     ImageSet("midjourney-b", "test", "none", "mj-saq1b/*"),
     ImageSet("div2k", "test", "none", "div2k/*.zip"),
     ImageSet("own-real", "test", "none", "/_data/real/**/*"),
@@ -76,6 +81,10 @@ SETS = [
     # in the first test; its result led to a change, so new pictures took their place
     ImageSet("kaupane", "seen", "google", "kaupane/**/*.parquet"),
     ImageSet("saunak", "seen", "google", "saunak/*.zip"),
+    # in the first test; now sources of patterns or looked at too closely
+    ImageSet("bench/gpt-image-2", "used", "openai-2-early", f"{BENCH}/gpt-image-2/*"),
+    ImageSet("bench/GPT-Image-1", "used", "openai-1", f"{BENCH}/GPT-Image-1/*"),
+    ImageSet("bench/GPT-Image-1.5", "used", "openai-1.5", f"{BENCH}/GPT-Image-1.5/*"),
 ]
 BY_NAME = {s.name: s for s in SETS}
 

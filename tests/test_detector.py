@@ -7,6 +7,7 @@ from PIL import Image
 
 from pattern_detector import Detector
 from pattern_detector.hypotheses import wide_search
+from pattern_detector.patterns import load_info
 
 
 @pytest.fixture(scope="module")
@@ -14,7 +15,7 @@ def detector():
     return Detector()
 
 
-@pytest.mark.parametrize("name", ["google", "openai", "google-2024"])
+@pytest.mark.parametrize("name", [p["name"] for p in load_info()["patterns"]])
 def test_finds_each_pattern_in_a_jpeg(detector, name):
     result = detector.check(jpeg(picture(1, pattern=name), 80), wide=False)
 
