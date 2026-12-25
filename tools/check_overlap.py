@@ -56,8 +56,8 @@ def described(items):
 
 
 def used_for_building():
-    for source, (_, where) in build_patterns.SOURCES.items():
-        for path in build_patterns.chosen(where):
+    for source in build_patterns.SOURCES:
+        for path in build_patterns.chosen(source):
             yield f"{source}: {path.name}", path.read_bytes()
 
 

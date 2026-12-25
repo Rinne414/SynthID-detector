@@ -8,18 +8,18 @@
    "google": 5.01,
    "google-2024": 5.12,
    "openai": 5.01,
-   "openai-1": 5.43,
+   "openai-1": 5.46,
    "openai-1.5": 5.68,
-   "openai-2-early": 12.0,
+   "openai-2-early": 8.5,
    "own": 5.12
   },
   "native": {
    "google": 6.56,
    "google-2024": 6.5,
    "openai": 6.01,
-   "openai-1": 6.41,
+   "openai-1": 6.34,
    "openai-1.5": 6.63,
-   "openai-2-early": 9.0,
+   "openai-2-early": 6.75,
    "own": 6.56
   },
   "wide": {
@@ -193,5 +193,5 @@
   "refine_count": 6,
   "refine_steps": [-0.003, -0.0015, 0.0, 0.0015, 0.003]
  },
- "version": "2.0.0"
+ "version": "2.1.0"
 }

@@ -59,7 +59,7 @@ async function showNumbers() {
   if (!response.ok) return;
   const results = await response.json();
   numbers = results.page;
-  for (const [key, google, openai] of results.table) addRate(`row.${key}`, google, openai);
+  for (const [key, ...rates] of results.table) addRate(`row.${key}`, ...rates);
   $('accuracyOpen').hidden = false;
   translate();
 }
@@ -128,13 +128,12 @@ function describe(state) {
     return {
       kind: 'found',
       verdict: text(`found.${state.name}`),
-      short: state.name === 'openai' ? 'OpenAI' : 'Google',
+      short: state.name.startsWith('openai') ? 'OpenAI' : 'Google',
       main: text(`models.${state.name}`),
       more: state.how === 'whole' ? '' : text(`how.${state.how}`),
     };
   }
   const more = [];
-  if (state.width === 1024 && state.height === 1024) more.push(text('square'));
   if (state.skipped) more.push(text('skipped'));
   if (state.stopped) more.push(text('stopped'));
   return {

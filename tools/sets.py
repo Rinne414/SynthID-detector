@@ -57,7 +57,6 @@ SETS = [
     ImageSet("own-nbp", "test", "google", "/_data/ai/nbp/*"),
     ImageSet("own-nb2lite", "test", "google", "/_data/ai/nb2lite/*"),
     ImageSet("own-gpt", "test", "openai", "/_data/ai/gpt/*"),
-    ImageSet("yufan-gpt2", "test", "openai-2-early", "yufan-gpt2/images/*"),
     ImageSet(
         "weathon-gpt15", "test", "openai-1.5", "weathon-gpt15/images/*_original.png"
     ),
@@ -81,6 +80,8 @@ SETS = [
     # in the first test; its result led to a change, so new pictures took their place
     ImageSet("kaupane", "seen", "google", "kaupane/**/*.parquet"),
     ImageSet("saunak", "seen", "google", "saunak/*.zip"),
+    # other pictures of this dataset are in the pattern
+    ImageSet("yufan-gpt2", "seen", "openai-2-early", "yufan-gpt2/images/*"),
     # in the first test; now sources of patterns or looked at too closely
     ImageSet("bench/gpt-image-2", "used", "openai-2-early", f"{BENCH}/gpt-image-2/*"),
     ImageSet("bench/GPT-Image-1", "used", "openai-1", f"{BENCH}/GPT-Image-1/*"),

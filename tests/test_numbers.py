@@ -23,9 +23,9 @@ def cells(first):
     return [c.strip() for c in line.strip("|").split("|")]
 
 
-def test_readme_states_the_google_rates_of_the_test():
-    expected = {edit: google for edit, google, _ in RESULTS["table"]}
-    assert {edit: cells(text)[1] for edit, text in ROWS.items()} == expected
+def test_readme_states_the_rates_of_the_test():
+    expected = {edit: rates for edit, *rates in RESULTS["table"]}
+    assert {edit: cells(text)[1:] for edit, text in ROWS.items()} == expected
 
 
 def test_readme_states_the_false_finds_and_date_of_the_test():
@@ -35,12 +35,3 @@ def test_readme_states_the_false_finds_and_date_of_the_test():
     assert re.search(rf"\| Real photos \| {photos} ", README)
     assert re.search(rf"\| Other AI models[^|]*\| {other} ", README)
     assert f"Tested on {page['date']}" in README
-
-
-def test_readme_states_the_openai_results_of_the_test():
-    page = RESULTS["page"]
-    web = f"{page['webFound']} of {page['webAll']}"
-    square = f"{page['squareFound']} of {page['squareAll']}"
-    assert cells("Original file")[2:] == [web, square]
-    together = RESULTS["table"][0][2].replace("%", " %")
-    assert f"together: {together} for original files" in README

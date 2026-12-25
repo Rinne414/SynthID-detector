@@ -27,8 +27,8 @@ RATE = 0.001
 RATE_ADDED = 0.0002
 ADDED = {"openai-2-early", "openai-1.5", "openai-1"}
 NOT_FOR_ADDED = "gpt15-a"
-# Some Qwen-Image-2.1 pictures carry a trace of this pattern, up to 10.7 whole and 6.5 cropped.
-AT_LEAST = {("whole", "openai-2-early"): 12.0, ("native", "openai-2-early"): 9.0}
+# Some Qwen-Image-2.1 pictures carry a trace of this pattern, up to 7.6 in 560 pictures.
+AT_LEAST = {("whole", "openai-2-early"): 8.5}
 EULER = 0.5772156649
 
 

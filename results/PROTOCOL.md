@@ -102,43 +102,51 @@ threshold. It decided the same in all 28.
 
 ## Three more patterns
 
-Written on 2026-12-25, before any of the new test pictures was scored.
+Written on 2026-12-25, before the scores of any new test picture were looked at. A first
+draft of this section is in commit `69b0266`. Its test was stopped after a tenth, unread,
+when pictures outside the test showed that the older models leave another pattern in every
+size; the patterns were then made again and the test starts from the beginning.
 
 The first test found 0 of 40 pictures of `bench/gpt-image-2`. They turned out to carry a
 fixed pattern of their own, and so do pictures of GPT Image 1.5 and GPT Image 1, which the
-test had counted as pictures without a pattern. The dataset with the GPT Image 2 pictures
-was uploaded on 2026-05-27 and its score file is named `v0518`; OpenAI announced its
-watermark on 2026-05-19. So these pictures were probably made before it. Whether the three
-patterns are watermarks or a trait of the models is not known.
+test had counted as pictures without a pattern. They are probably not watermarks but a
+trait of the models: they differ from size to size, the dataset with the GPT Image 2
+pictures names its scores `v0518` while OpenAI announced its watermark on 2026-05-19, and
+one picture from the web carries both such a pattern and the one of today's OpenAI models.
 
-- Patterns added: `openai-2-early`, `openai-1.5`, `openai-1`, from the sources in
-  [DATASETS.md](DATASETS.md). The three existing patterns and their thresholds stay.
-- They are tried in the first two searches only. The slow search would take almost twice as
-  long with them, so screenshots of these pictures are not expected to be found.
+- Patterns added, from the sources in [DATASETS.md](DATASETS.md): `openai-1` (1024 × 1024,
+  1024 × 1536 and 1536 × 1024), `openai-1.5` (1024 × 1024) and `openai-2-early`
+  (1024 × 1024, two kinds). No public pictures were found for the other sizes of the last two.
+  The patterns of one model are unrelated, so they are laid over each other and count as one.
+- The three existing patterns and their thresholds stay.
+- The added ones are tried in the first two searches only. The slow search would take almost
+  twice as long with them, so screenshots of these pictures are not expected to be found.
 - Six more decisions must not add many false finds. Their thresholds are the values passed
   in 0.02 % of cases instead of 0.1 %: about 0.9 % expected per picture in total. The design
   pictures are the first 60 of each set used before, without `gpt15-a`.
-- One exception. Eight of the 1,676 design scores passed that value for `openai-2-early`, all
-  from Qwen-Image-2.1. So all 560 pictures of that model in the same source were scored:
-  some, mostly toy-like figures, carry a trace of the pattern, up to 10.7 in the whole
-  picture and 6.5 in crops. Real early GPT Image 2 pictures left out of the pattern have a
-  median of 82 and 21. The needed strengths for this pattern are therefore 12 and 9.
+- One exception. Some of the 560 Qwen-Image-2.1 pictures in one of the sources, mostly
+  toy-like figures, carry a trace of `openai-2-early`: up to 7.6 for a whole picture. Every
+  other design picture stays below 4.8. The needed strength there is 8.5; the median of real
+  pictures left out of the pattern is 53 to 58.
 - 25 pictures each of seven other open models (BAGEL, BLIP3o-8B, LongCat-Image, OmniGen2,
-  Qwen-Image, Qwen-Image-2512, Z-Image-Turbo) gave no find. Qwen-Image-2512 came closest:
-  4.9 for Google's pattern, where 5.0 is needed. 25 of GPT-4o carry the pattern of GPT
-  Image 1.
-- New test sets, none from a source of the patterns: `yufan-gpt2` (uploaded 2026-05-14),
-  `weathon-gpt15`, `tungtom-gpt1`, `mega-gpt1` (40 pictures each) and `jorge-gpt1` (26), with
-  all six edits. They are reported as a group of their own, apart from the pictures of the
-  current OpenAI models. The slow search cannot find their patterns; it is run on the first
-  10 of each set, to see whether it names something else.
+  Qwen-Image, Qwen-Image-2512, Z-Image-Turbo) gave no find with the draft. Qwen-Image-2512
+  came closest: 4.9 for Google's pattern, where 5.0 is needed.
+- New test sets, all six edits, none from a source of the patterns: `weathon-gpt15`,
+  `tungtom-gpt1` and `mega-gpt1` (40 pictures each) and `jorge-gpt1` (26). They are reported
+  as a group of their own. The slow search cannot find these patterns; it is run on the
+  first 10 of each set, to see whether it names something else.
+- `openai-2-early` has no test: both sources known went into the pattern. 40 pictures of one
+  of them (`yufan-gpt2`), not used for the pattern, are measured and reported as looked at.
 - `bench/gpt-image-2`, `bench/GPT-Image-1` and `bench/GPT-Image-1.5` no longer count: the
   first two are sources of patterns, and all three were looked at.
-- All other test pictures and edits are scored again in the first two searches, with all six
-  patterns. The scores of the slow search are kept, because nothing in it changed.
+- All other test pictures and edits are scored for the added patterns in the first two
+  searches. The scores of the three existing patterns are kept, because nothing in them
+  changed: 10,056 scores of design pictures came out the same again, within 0.006. All
+  scores of a picture are put together before anything is decided (`tools/report.py`).
 - The other detector is not run on the new sets. It has no pattern for these models.
-- 25 pictures each of FLUX.2-pro and Seedream-4.5, 20 of Nano Banana Pro and about 80 GPT
-  pictures from the web, some of them in `own-gpt`, were tried with drafts of the patterns.
+- Looked at with drafts of the patterns: 25 pictures each of FLUX.2-pro and Seedream-4.5, 20
+  of Nano Banana Pro, about 200 GPT pictures from the web, some of them in `own-gpt`, and
+  pictures of the new sources that are not in the test.
 
 ## Commands
 

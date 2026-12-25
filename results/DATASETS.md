@@ -11,9 +11,12 @@ the one that was downloaded in December 2026.
 | `google` | 900 Nano Banana, 900 Nano Banana 2, 900 Nano Banana Pro | [lioooox/T2I-CoReBench-Images](https://huggingface.co/datasets/lioooox/T2I-CoReBench-Images) | `2350e0f6` | Apache-2.0 |
 | `google-2024` | 899 Gemini 2.0 Flash | the same | `2350e0f6` | Apache-2.0 |
 | `openai` | 354 gpt-image-2 | [bigdatamark/synthid-research](https://huggingface.co/datasets/bigdatamark/synthid-research) | `af707a1b` | CC-BY-4.0 |
-| `openai-2-early` | 539 gpt-image-2 | [Qwen/Qwen-Image-Bench](https://huggingface.co/datasets/Qwen/Qwen-Image-Bench) | `d2493deb` | Apache-2.0 |
+| `openai-2-early`, kind 1 | 539 gpt-image-2 | [Qwen/Qwen-Image-Bench](https://huggingface.co/datasets/Qwen/Qwen-Image-Bench) | `d2493deb` | Apache-2.0 |
+| `openai-2-early`, kind 2 | 356 GPT Image 2 | [yufan/image_style_transfer_GPTImage2](https://huggingface.co/datasets/yufan/image_style_transfer_GPTImage2) | `c469c293` | Apache-2.0 |
 | `openai-1.5` | 351 GPT-Image-1.5 | lioooox/T2I-CoReBench-Images | `2350e0f6` | Apache-2.0 |
-| `openai-1` | 83 GPT-Image-1 | Qwen/Qwen-Image-Bench | `d2493deb` | Apache-2.0 |
+| `openai-1`, 1024 × 1024 | 83 GPT-Image-1 | Qwen/Qwen-Image-Bench | `d2493deb` | Apache-2.0 |
+| `openai-1`, 1024 × 1536 | 161 GPT-4o | lioooox/T2I-CoReBench-Images | `2350e0f6` | Apache-2.0 |
+| `openai-1`, 1536 × 1024 | 52 GPT-4o | the same | `2350e0f6` | Apache-2.0 |
 
 `python tools/build_patterns.py` repeats this. Every eighth picture of each source was left
 out and used for development instead.
@@ -51,7 +54,7 @@ Not scored before the patterns, thresholds and [the protocol](PROTOCOL.md) were 
 | Set | Dataset | Revision | Licence |
 |---|---|---|---|
 | `bench/*` (12 image models) | Qwen/Qwen-Image-Bench | `d2493deb` | Apache-2.0 |
-| `yufan-gpt2` (GPT Image 2) | [yufan/image_style_transfer_GPTImage2](https://huggingface.co/datasets/yufan/image_style_transfer_GPTImage2) | `c469c293` | Apache-2.0 |
+| `yufan-gpt2` (GPT Image 2, other pictures than in the pattern) | yufan/image_style_transfer_GPTImage2 | `c469c293` | Apache-2.0 |
 | `weathon-gpt15` (GPT Image 1.5) | [weathon/aas_benchmark_gpt-gpt-image-1.5](https://huggingface.co/datasets/weathon/aas_benchmark_gpt-gpt-image-1.5) | `b5b2966e` | none stated; only measured |
 | `tungtom-gpt1` (GPT Image 1) | [Tungtom2004/Output_dataset_gptImage1](https://huggingface.co/datasets/Tungtom2004/Output_dataset_gptImage1) | `ef327a0e` | none stated; only measured |
 | `jorge-gpt1` (GPT Image 1) | [jorgemunozl/gptImagesRandomTopics](https://huggingface.co/datasets/jorgemunozl/gptImagesRandomTopics) | `aaa5cf83` | Apache-2.0 |

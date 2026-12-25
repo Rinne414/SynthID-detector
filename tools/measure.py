@@ -29,10 +29,12 @@ FIELDS = ("set", "key", "name", "condition", "width", "height", "stage", *PATTER
 AHEAD = 12  # images prepared in advance
 
 
-def make_detector(threads):
+def make_detector(threads, only=None):
     from pattern_detector.engine import NumpyEngine, TorchEngine
 
     patterns = load_patterns(custom=False)
+    if only:
+        patterns = {name: patterns[name] for name in only.split(",")}
     return Detector(
         NumpyEngine(patterns, threads) if threads else TorchEngine(patterns)
     )
@@ -121,6 +123,7 @@ def already_found(paths):
 def main():
     p = job_arguments(__doc__.split("\n")[0])
     p.add_argument("--stages", default=",".join(STAGES))
+    p.add_argument("--patterns", help="comma-separated names (default: all)")
     p.add_argument("--unless-found", nargs="*", default=[], metavar="CSV")
     p.add_argument(
         "--threads", type=int, help="use numpy with this many threads, no GPU"
@@ -128,7 +131,10 @@ def main():
     args = p.parse_args()
     out = Path(args.out)
     done = finished(out) | already_found(args.unless_found)
-    detector, stages = make_detector(args.threads), args.stages.split(",")
+    detector, stages = (
+        make_detector(args.threads, args.patterns),
+        args.stages.split(","),
+    )
     with (
         out.open("a", encoding="utf-8", newline="") as f,
         ThreadPoolExecutor(4) as pool,

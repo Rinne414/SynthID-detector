@@ -20,13 +20,15 @@ sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
 import edits  # noqa: E402
 import sets  # noqa: E402
 
+from pattern_detector.detector import STAGES  # noqa: E402
 from pattern_detector.patterns import load_info  # noqa: E402
 
 COMPANY = {
     p["name"]: "google" if p["name"].startswith("google") else "openai"
     for p in load_info()["patterns"]
 }
-MADE = ("google", "openai", "early openai")  # early: patterns of their own
+OLDER = "gpt image 1, 1.5"  # shown apart: patterns of their own
+MADE = ("google", "openai", OLDER)
 PHOTOS = {"div2k", "own-real"}
 PAGE_ROWS = ("original", "jpeg75", "jpeg50", "crop_jpeg75", "share", "shot_jpeg85")
 
@@ -41,27 +43,36 @@ def interval(k, n):
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
-def read_ours(paths):
-    """{(set, key, condition): company or None}, deciding as the detector does."""
-    limits = load_info()["thresholds"]
-    found = {}
+def read_scores(paths):
+    """{(set, key, condition): {stage: {pattern: score}}}. A score that is in several files
+    counts with its highest value; patterns may be spread over files."""
+    scores = {}
     for path in paths:
         with open(path, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
                 if sets.BY_NAME[row["set"]].split == "used":
                     continue
                 at = row["set"], row["key"], row["condition"]
-                found.setdefault(at, None)
-                if row["stage"] == "none" or found[at]:
-                    continue
-                margins = [
-                    (float(row[name]) - limit, name)
-                    for name, limit in limits[row["stage"]].items()
-                    if row.get(name)  # older files have fewer patterns
-                ]
-                if margins and max(margins)[0] >= 0:
-                    found[at] = COMPANY[max(margins)[1]]
-    return found
+                stage = scores.setdefault(at, {}).setdefault(row["stage"], {})
+                for name in COMPANY:
+                    if row.get(name):
+                        stage[name] = max(float(row[name]), stage.get(name, -99.0))
+    return scores
+
+
+def decide(stages, limits):
+    """Company or None, as the detector does: the first search with a find decides."""
+    for stage in STAGES:
+        margins = [(z - limits[stage][n], n) for n, z in stages.get(stage, {}).items()]
+        if margins and max(margins)[0] >= 0:
+            return COMPANY[max(margins)[1]]
+    return None
+
+
+def read_ours(paths):
+    """{(set, key, condition): company or None}"""
+    limits = load_info()["thresholds"]
+    return {at: decide(stages, limits) for at, stages in read_scores(paths).items()}
 
 
 def read_other(paths):
@@ -106,7 +117,7 @@ def count(found, group_of):
 def kind(name):
     truth = sets.BY_NAME[name].truth
     if truth in COMPANY:
-        return "early openai" if truth.startswith("openai-") else COMPANY[truth]
+        return OLDER if truth.startswith("openai-") else COMPANY[truth]
     if name in PHOTOS:
         return "photos"
     return "web pages" if name.startswith("web-pages") else "other AI"
@@ -222,7 +233,6 @@ def main():
         f"Scored {args.date} as laid down in [PROTOCOL.md](PROTOCOL.md). Made by "
         "`tools/report.py`; in brackets: count and 95 % interval.",
         "## Pattern found, by company",
-        "Early openai: GPT Image 1 and 1.5, and GPT Image 2 pictures uploaded in May 2026.",
         by_group(ours, kind, MADE),
         "## False finds in pictures without a pattern",
         by_group(ours, kind, negatives),
@@ -239,8 +249,9 @@ def main():
     if seen:
         parts += [
             "## Looked at before, so not a test",
-            "`viralio-nb3`: during development. The other two: in the first test, which led "
-            "to a change (see the protocol); their scores are from before the change.",
+            "`viralio-nb3`: during development. `yufan-gpt2`: other pictures of the same "
+            "dataset are in the pattern. The other two: in the first test, which led to a "
+            "change (see the protocol); their scores are from before the change.",
             by_group(seen, str, tuple(sorted({k[0] for k in seen}))),
         ]
     if other:

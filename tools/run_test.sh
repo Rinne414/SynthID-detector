@@ -18,7 +18,7 @@ ai=$ai,midjourney-b
 photos=div2k,own-real
 made=bench/nano-banana-2.0,bench/nano-banana-pro,bench/Imagen-4.0,bench/Imagen-4.0-Ultra
 made=$made,kaupane-b,exdysa,saunak-b,own-banana,own-nb2,own-nbp,own-nb2lite
-made=$made,own-gpt,yufan-gpt2,weathon-gpt15,tungtom-gpt1,jorge-gpt1,mega-gpt1
+made=$made,own-gpt,weathon-gpt15,tungtom-gpt1,jorge-gpt1,mega-gpt1
 
 parts() { # name, number of parts, options
   local name=$1 count=$2 i
@@ -38,6 +38,7 @@ if [ "$1" = other ]; then
 fi
 run=("${python[@]}" tools/measure.py)
 [ "$1" = gpu ] || run+=(--threads "$1")
+[ -z "${PATTERNS:-}" ] || run+=(--patterns "$PATTERNS")
 all() { # name of the pass, options: every picture and edit of the protocol
   local pass=$1
   shift
@@ -49,6 +50,7 @@ all() { # name of the pass, options: every picture and edit of the protocol
   parts "$pass-ai-edited" 2 "$@" --sets "$ai" --limit 15 --conditions "$edits" --rotate
   parts "$pass-web-edited" 1 "$@" --sets web-pages-b --limit 25 --conditions "$edits" --rotate
   parts "$pass-nb3" 1 "$@" --sets viralio-nb3 --limit 80 --conditions "original,$edits"
+  parts "$pass-early" 1 "$@" --sets yufan-gpt2 --limit 40 --conditions "original,$edits"
 }
 if [ "${2:-quick}" = quick ]; then
   all quick --stages whole,native

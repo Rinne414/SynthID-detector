@@ -43,11 +43,14 @@ body:not(.empty) .cloth i { opacity: .42; }
 .cloth.openai { background: var(--openai-dye); clip-path: inset(0 0 0 50%); }
 .cloth.openai i { background: var(--openai-thread); -webkit-mask: url(openai.webp) 0 0 / 760px; mask: url(openai.webp) 0 0 / 760px; }
 [data-pattern="google-2024"] .cloth.google i { -webkit-mask-image: url(google-2024.webp); mask-image: url(google-2024.webp); }
+[data-pattern="openai-2-early"] .cloth.openai i { -webkit-mask-image: url(openai-2-early.webp); mask-image: url(openai-2-early.webp); }
+[data-pattern="openai-1.5"] .cloth.openai i { -webkit-mask-image: url(openai-1.5.webp); mask-image: url(openai-1.5.webp); }
+[data-pattern="openai-1"] .cloth.openai i { -webkit-mask-image: url(openai-1.webp); mask-image: url(openai-1.webp); }
 [data-state="busy"] .cloth.google { clip-path: inset(0 82% 0 0); }
 [data-state="busy"] .cloth.openai { clip-path: inset(0 0 0 82%); }
-[data-state="missed"] .cloth.google, [data-state="failed"] .cloth.google, [data-pattern="openai"] .cloth.google { clip-path: inset(0 100% 0 0); }
+[data-state="missed"] .cloth.google, [data-state="failed"] .cloth.google, [data-pattern^="openai"] .cloth.google { clip-path: inset(0 100% 0 0); }
 [data-state="missed"] .cloth.openai, [data-state="failed"] .cloth.openai, [data-pattern^="google"] .cloth.openai { clip-path: inset(0 0 0 100%); }
-[data-pattern^="google"] .cloth.google, [data-pattern="openai"] .cloth.openai { clip-path: inset(0); }
+[data-pattern^="google"] .cloth.google, [data-pattern^="openai"] .cloth.openai { clip-path: inset(0); }
 
 main { display: grid; align-content: center; justify-items: center; gap: 20px; padding: 28px 32px; }
 
@@ -90,7 +93,7 @@ button:active { transform: translateY(1px); }
 .verdict { font-size: 46px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
 .view[data-state="busy"] .verdict { font-size: 28px; letter-spacing: 0; }
 .view[data-pattern^="google"] .verdict { color: var(--google); }
-.view[data-pattern="openai"] .verdict { color: var(--openai); }
+.view[data-pattern^="openai"] .verdict { color: var(--openai); }
 .main { margin-top: 14px; font-size: 24px; }
 .more { margin-top: 4px; white-space: pre-line; font-size: 20px; color: var(--soft); }
 .file { margin-top: 32px; overflow-wrap: anywhere; }
@@ -108,7 +111,7 @@ body:not(.many) .strip { display: none; }
 .shot .verdict { position: absolute; width: 1px; height: 1px; overflow: hidden; }
 .shot .short { padding: 7px 6px 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shot[data-pattern^="google"] .short { background: var(--google); color: var(--ground); }
-.shot[data-pattern="openai"] .short { background: var(--openai); color: var(--ground); }
+.shot[data-pattern^="openai"] .short { background: var(--openai); color: var(--ground); }
 .shot[aria-current] { outline: 3px solid var(--text); }
 
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 12px 32px; background: var(--ground); font-size: 16px; color: var(--soft); }
@@ -161,6 +164,10 @@ tr > :nth-child(n + 2) { padding-left: 14px; text-align: right; font-variant-num
   footer { padding: 12px 20px; }
 }
 @media (max-width: 600px) {
+  .sheet { padding: 20px 18px 24px; }
+  table { font-size: 15px; }
+  thead th { font-size: 14px; }
+  tr > :nth-child(n + 2) { padding-left: 10px; }
   .official { flex-basis: 100%; }
   .official span { display: block; }
   .official a { margin: 0 16px 0 0; }
