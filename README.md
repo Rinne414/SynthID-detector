@@ -134,7 +134,9 @@ through the Gemini API (needs a paid key).
 4. The needed strengths were set on pictures without a pattern, then fixed, then tested.
 
 `pattern_detector/` is the Python version and `docs/` is the page. The automated tests
-check that both get the same strengths. The kernel of the page is `wasm/kernel.ts`.
+check that both get the same strengths. For crops and screenshots the page stops at the
+first match, so it can show a lower strength than Python for the same answer. The kernel of
+the page is `wasm/kernel.ts`.
 
 ## Where this comes from
 

@@ -125,7 +125,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); }
 thead th { color: var(--soft); }
 table tr > :nth-child(n + 2) { width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }
-.small { margin-top: 10px; color: var(--soft); font-size: 15px; }
+.small { margin-top: 10px; color: var(--soft); font-size: 15px; text-wrap: balance; }
 
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
 footer p + p { margin-top: 6px; }
