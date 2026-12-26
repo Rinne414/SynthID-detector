@@ -37,3 +37,18 @@ def test_readme_states_the_false_finds_and_date_of_the_test():
     assert re.search(rf"\| Other AI models[^|]*\| {other} ", README)
     assert re.search(rf"\| Slow search[^|]*\| {slow} ", README)
     assert f"Tested on {page['date']}" in README
+
+
+def test_readme_states_the_rates_of_both_kinds_of_google_pictures():
+    report = (ROOT / "results" / "RESULTS.md").read_text("utf-8")
+    sums = {"Public datasets": [], "The maintainer's collection": []}
+    for line in report.split("## Every set")[1].split("## ")[0].splitlines():
+        name, truth, *counts = [c.strip() for c in line.strip("|").split("|")] + [""]
+        if truth == "google":
+            kind = list(sums)[name.startswith("own-")]
+            sums[kind].append([[int(x) for x in c.split("/")] for c in counts if c])
+    for kind, sets in sums.items():
+        # columns of the report: original, jpeg75, jpeg50, share, crop_jpeg75, shot_jpeg85
+        totals = [[sum(x) for x in zip(*column)] for column in zip(*sets)]
+        expected = [f"{100 * found / tested:.0f}%" for found, tested in totals]
+        assert cells(f"{kind} ({totals[0][1]})")[1:] == expected

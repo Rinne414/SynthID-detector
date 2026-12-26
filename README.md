@@ -26,6 +26,14 @@ Tested on 2026-12-26 with pictures that were not used to build it. Pattern found
 | Cropped, JPEG 75 | 69% | 60% | 85% |
 | Screenshot, JPEG 85 | 83% | 78% | 0% |
 
+The Google pictures come from two kinds of sources, and the second is closer to what is met on
+the web. Of its 45 pictures 35 were already JPEG or WebP, and 32 are from Nano Banana 2 Lite:
+
+| Google pictures from | Original | JPEG 75 | JPEG 50 | Resized | Cropped | Screenshot |
+|---|---|---|---|---|---|---|
+| Public datasets (280) | 99% | 94% | 84% | 95% | 75% | 88% |
+| The maintainer's collection (45) | 80% | 71% | 51% | 67% | 31% | 51% |
+
 Found by mistake:
 
 | Pictures | False finds | 95 % interval |
@@ -107,6 +115,8 @@ untested, because no public picture set was found. DALL-E 3 leaves no pattern th
 - In a crop or screenshot, at least half of the original must be visible and fill a fifth of
   the picture.
 - A new model may leave a different pattern.
+- The edits in the test were made by a program. Pictures sent through real apps, such as LINE or
+  Instagram, were not tested.
 - Some Qwen-Image-2.1 pictures carry a trace of the early GPT Image 2 pattern. All 560 tried
   stayed below the needed strength (at most 7.6 of 8.5).
 - Do not use it as the only proof of anything.
